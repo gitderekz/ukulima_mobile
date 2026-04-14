@@ -1,0 +1,62 @@
+1. TATIZO: java.util.zip.ZipException: zip END header not found
+rm -rf ~/.gradle/wrapper/dists
+rm -rf ~/.gradle/caches
+flutter clean
+flutter pub get
+flutter run
+
+2. TATIZO: CMake Error at /usr/share/cmake-3.28/Modules/FindPkgConfig.cmake:619 (message):
+The following required packages were not found: - libsecret-1>=0.18.4
+sudo apt update
+sudo apt install libsecret-1-dev
+flutter clean
+flutter pub get
+flutter run
+
+one-command setup to install all common Flutter Linux desktop dependencies on Ubuntu/Kali/Debian 👇
+sudo apt update && sudo apt install -y \
+clang cmake ninja-build pkg-config \
+libgtk-3-dev liblzma-dev libstdc++-12-dev \
+libsecret-1-dev libjsoncpp-dev \
+libglu1-mesa-dev freeglut3-dev mesa-common-dev \
+xorg-dev
+---------------------------
+After installing
+flutter clean
+flutter pub get
+flutter run
+--------------------------
+do serious Linux desktop development, also enable Linux support
+flutter config --enable-linux-desktop
+
+If you just want the fastest fix,
+sudo apt update && sudo apt install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev libjsoncpp-dev libglu1-mesa-dev freeglut3-dev mesa-common-dev xorg-dev && flutter clean && flutter pub get && flutter run
+
+3. LOCAL SERVER
+app.listen(5000, '0.0.0.0', () => {
+const baseUrl = "http://192.168.1.100:5000";
+sudo ufw allow 5000
+Tablet (Flutter) ─────┐
+                      │
+Desktop Flutter ──────┼──► Node.js Server (Ubuntu)
+                      │        192.168.1.100:5000
+Browser/Postman ──────┘
+
+
+Default keyring
+seahorse
+Login / Default keyring
+
+
+
+
+
+
+
+
+I have imported another guide file (/home/kali/StudioProjects/ukulima/FLUTTER_MOBILE_APP_GUIDE-2.md) which has more codes compared
+to the previous one (/home/kali/StudioProjects/ukulima/FLUTTER_MOBILE_APP_GUIDE.md)
+TODO:
+Go through this new file and check if there is any change to implement over the previous file, Then implement the changes to their
+ designated files, example the previous file did not implement codes in Placeholder Screens, so implementing code from new file will help to keep
+ us up to date with the current workflow
