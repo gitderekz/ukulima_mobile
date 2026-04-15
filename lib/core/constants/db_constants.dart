@@ -4,7 +4,7 @@ class DbConstants {
   static const String farmersTable = 'farmers';
   static const String cropsTable = 'crops';
   static const String gradesTable = 'grades';
-  static const String cropGradePricesTable = 'crop_grade_prices';
+  static const String cropGradePricesTable = 'prices';
   static const String loansTable = 'loans';
   static const String farmerLoansTable = 'farmer_loans';
   static const String purchasesTable = 'purchases';

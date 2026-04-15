@@ -36,6 +36,7 @@ class _FarmersScreenState extends State<FarmersScreen> {
     try {
       final db = await DatabaseHelper.instance.database;
       final user = StorageService.instance.getUser();
+      print('user: $user');
 
       if (user != null) {
         final farmersData = await db.query(

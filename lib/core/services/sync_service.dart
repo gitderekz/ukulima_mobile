@@ -33,7 +33,8 @@ class SyncService {
       );
 
       if (response.statusCode == 200) {
-        final data = response.data;
+        final data = response.data['data'];
+        print('data:,${data}');
 
         // Save to local database
         await _saveToLocalDB(data);
@@ -55,12 +56,39 @@ class SyncService {
     final db = await DatabaseHelper.instance.database;
 
     // Clear old data
+    print('locations:,TABLE');
+    await db.delete('locations');
+    print('warehouses:,TABLE');
+    await db.delete('warehouses');
+    print('farmers:,TABLE');
     await db.delete('farmers');
+    print('crops:,TABLE');
     await db.delete('crops');
+    print('grades:,TABLE');
     await db.delete('grades');
-    await db.delete('crop_grade_prices');
+    print('prices:,TABLE');
+    await db.delete('prices');
+    print('loans:,TABLE');
     await db.delete('loans');
+    print('farmer_loans:,TABLE');
     await db.delete('farmer_loans');
+    print('settings:,TABLE');
+    await db.delete('settings');
+    print('data:,${data}');
+
+    // Insert locations
+    if (data['locations'] != null) {
+      for (var farmer in data['locations']) {
+        await db.insert('locations', farmer);
+      }
+    }
+
+    // Insert warehouses
+    if (data['warehouses'] != null) {
+      for (var farmer in data['warehouses']) {
+        await db.insert('warehouses', farmer);
+      }
+    }
 
     // Insert farmers
     if (data['farmers'] != null) {
@@ -86,7 +114,7 @@ class SyncService {
     // Insert prices
     if (data['prices'] != null) {
       for (var price in data['prices']) {
-        await db.insert('crop_grade_prices', price);
+        await db.insert('prices', price);
       }
     }
 
@@ -103,6 +131,14 @@ class SyncService {
         await db.insert('farmer_loans', farmerLoan);
       }
     }
+
+    // Insert settings
+    if (data['settings'] != null) {
+      if (data['settings'] != null) {
+        await db.insert('settings', data['settings']);
+      }
+    }
+
 
     AppLogger.info('Data saved to local database');
   }

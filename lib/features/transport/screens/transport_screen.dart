@@ -193,6 +193,31 @@ class _TransportScreenState extends State<TransportScreen> {
               Text('Select Rebales', style: Theme.of(context).textTheme.titleLarge),
               SizedBox(height: 12),
 
+              if (selectedRebaleIds.isNotEmpty) ...[
+                Container(
+                  padding: EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.blue[50],
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.blue),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Selected: ${selectedRebaleIds.length} rebales', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Total Mass: ${rebales.where((r) => selectedRebaleIds.contains(r['id'])).fold<double>(0, (sum, r) => sum + (r['totalMass'] as double)).toStringAsFixed(2)} kg'),
+                          Text('Total Amount: \UGX${rebales.where((r) => selectedRebaleIds.contains(r['id'])).fold<double>(0, (sum, r) => sum + (r['totalAmount'] as double)).toStringAsFixed(2)}'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              SizedBox(height: 24),
+
               if (rebales.isEmpty)
                 AppCard(
                   child: Center(
@@ -238,9 +263,14 @@ class _TransportScreenState extends State<TransportScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(rebale['rebaleTag'] as String, style: TextStyle(fontWeight: FontWeight.bold)),
-                                Text('Mass: ${rebale['totalMass']} kg'),
-                                Text('Amount: \$${rebale['totalAmount']}'),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(rebale['rebaleTag'] as String, style: TextStyle(fontWeight: FontWeight.bold)),
+                                    Text('Mass: ${rebale['totalMass']} kg'),
+                                    Text('Amount: \UGX${rebale['totalAmount']}'),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
@@ -250,25 +280,8 @@ class _TransportScreenState extends State<TransportScreen> {
                   },
                 ),
 
-              if (selectedRebaleIds.isNotEmpty) ...[
-                SizedBox(height: 24),
-                Container(
-                  padding: EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.blue),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Selected: ${selectedRebaleIds.length} rebales', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text('Total Mass: ${rebales.where((r) => selectedRebaleIds.contains(r['id'])).fold<double>(0, (sum, r) => sum + (r['totalMass'] as double)).toStringAsFixed(2)} kg'),
-                      Text('Total Amount: \$${rebales.where((r) => selectedRebaleIds.contains(r['id'])).fold<double>(0, (sum, r) => sum + (r['totalAmount'] as double)).toStringAsFixed(2)}'),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 24),
+              SizedBox(height: 24),
+              if (selectedRebaleIds.isNotEmpty)
                 AppButton(
                   text: 'Create Transport',
                   onPressed: _createTransport,
@@ -276,7 +289,6 @@ class _TransportScreenState extends State<TransportScreen> {
                   backgroundColor: Colors.green,
                   width: double.infinity,
                 ),
-              ],
             ],
           ),
         ),

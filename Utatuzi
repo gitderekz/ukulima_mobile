@@ -43,12 +43,16 @@ Desktop Flutter ──────┼──► Node.js Server (Ubuntu)
 Browser/Postman ──────┘
 
 
-Default keyring
+4. Default keyring
 seahorse
 Login / Default keyring
+DELETE KEYRING
 
-
-
+5. FLUTTER BRANCH JIPYA
+git add .
+git commit -m "data"
+git checkout -b onyesha-taarifa
+git push -u origin onyesha-taarifa
 
 
 
@@ -60,3 +64,57 @@ TODO:
 Go through this new file and check if there is any change to implement over the previous file, Then implement the changes to their
  designated files, example the previous file did not implement codes in Placeholder Screens, so implementing code from new file will help to keep
  us up to date with the current workflow
+
+
+============================================================
+ loan_assignment_screen.dart
+ 1. The search farmers does not work and so the officer
+ cant assign loans to farmers as should be,
+ so we need to implement the working search functionality in the
+ loan assignment screen, and fix all problems that'll surface
+
+rebale_screen.dart
+1. In this page implement search functionality inside crop and grade fields
+This is needed because the lists in those fields are too long to scroll through all options.
+2. This page does not implement if (mode == 'track') that enables tracking of bales to rebale
+So implement this functionality to enable tracking of bales, and fix all problems that'll surface
+3. Append total value when adding bales in front of this bale count summary
+Text('Bales (${bales.length})', style: Theme.of(context).textTheme.titleLarge),
+4. Add edit buttton before delete button
+    IconButton(
+      icon: Icon(Icons.delete, color: Colors.red),
+      onPressed: () => _removeRebale(index),
+    ),
+in each bale item, and implement the edit functionality to enable editing of bale details, and fix all problems that'll surface
+
+
+
+buying_screen.dart
+1. In this page implement search functionality inside crop and grade fields
+This is needed because the lists in those fields are too long to scroll through all options.
+2. Append total value when adding bales in front of this bale count summary
+Text('Bales (${bales.length})', style: Theme.of(context).textTheme.titleLarge),
+3. Add edit buttton before delete button
+    IconButton(
+      icon: Icon(Icons.delete, color: Colors.red),
+      onPressed: () => _removeBale(index),
+    ),
+in each bale item, and implement the edit functionality to enable editing of bale details, and fix all problems that'll surface
+
+transport_screen.dart
+1. Implement the alternative of checkbox selecting of rebales in transport ListView.builder so one can choose to use
+checkbox from the already fetched listing or search search field and select from the suggestions
+2. listing all rebales in transport ListView.builder can make the page heavy/load too long so we need to implement pagination in the transport page to load few rebales at a time and load more when user scrolls to the end of the list, and fix all problems that'll surface
+3. Implement edit and remove functionalities in rebale ListView.builder
+
+IMPORTANT!
+After implementing the above changes
+1. Implement receipt for all 4 pages (loan assignment, rebale, buying and transport)
+Receipt should be an A4 page with table format showing all bales and their attributes like mass,grade,totals-on-the-last-row,e.t.c
+Even if there are many bales enough for 10+ pages everything should work fine too
+and fix all problems that'll surface
+2. Implement  all reports in reports page, arrange contents on table for professional appearance and export functionality to pdf,excel and csv formats, and on A4 PAGE, and fix all problems that'll surface
+
+NOTE: After implementing the above changes, make sure to test each functionality thoroughly to ensure that they work as expected and do not introduce any new bugs or issues.
+
+

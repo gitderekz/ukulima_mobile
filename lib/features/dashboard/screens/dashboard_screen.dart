@@ -239,7 +239,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const BuyingScreen()),
+                  MaterialPageRoute(builder: (_) => BuyingScreen()),
                 );
               },
             ),
@@ -251,7 +251,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const LoanAssignmentScreen()),
+                  MaterialPageRoute(builder: (_) => LoanAssignmentScreen()),
                 );
               },
             ),
@@ -409,7 +409,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'title': 'New Purchase',
         'icon': Icons.shopping_cart,
         'color': Colors.blue,
-        'screen': const BuyingScreen(),
+        'screen': BuyingScreen(),
       });
     }
 
@@ -418,7 +418,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'title': 'Assign Loan',
         'icon': Icons.attach_money,
         'color': Colors.green,
-        'screen': const LoanAssignmentScreen(),
+        'screen': LoanAssignmentScreen(),
       });
     }
 

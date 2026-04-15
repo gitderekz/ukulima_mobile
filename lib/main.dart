@@ -27,6 +27,8 @@ void main() async {
     databaseFactory = databaseFactoryFfi;
   }
 
+  // // Manual reset
+  // await DatabaseHelper.instance.resetDatabase();
   // Initialize database
   await DatabaseHelper.instance.database;
 
@@ -42,6 +44,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final providers = <SingleChildWidget>[
+      Provider<StorageService>(
+        create: (_) => StorageService.instance,
+      ),
       // Add providers here later, example:
       // ChangeNotifierProvider(create: (_) => AuthProvider()),
       // ChangeNotifierProvider(create: (_) => UserProvider()),

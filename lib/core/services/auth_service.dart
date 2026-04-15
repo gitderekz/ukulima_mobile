@@ -27,7 +27,7 @@ class AuthService {
         );
 
         if (response.statusCode == 200) {
-          final data = response.data;
+          final data = response.data['data'];
           print('RESPONSE: ${response.data}');
 
           // Save credentials for offline use
@@ -38,7 +38,7 @@ class AuthService {
           AppLogger.info('Online login successful');
           return {'success': true, 'user': data['user']};
         }else{
-          print('RESPONSE: ${response.data}');
+          print('RESPONSE X: ${response.data}');
         }
       } else {
         // Offline login

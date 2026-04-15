@@ -35,7 +35,7 @@ class StatCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 8),
           Text(
             title,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
