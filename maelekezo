@@ -1,0 +1,17 @@
+lib/screens/master_data/farmer_loans_screen.dart
+lib/screens/master_data/farmers_screen.dart
+lib/screens/master_data/user_profile_screen.dart
+lib/screens/operations/loan_assignment_screen.dart
+
+lib/screens/operations/rebale_screen.dart
+lib/screens/operations/transport_screen.dart
+lib/screens/reports/receipts_screen.dart
+lib/screens/reports/reports_screen.dart
+
+lib/widgets/forms/barcode_scanner.dart
+lib/widgets/forms/numeric_input.dart
+lib/app.dart
+
+
+------------------------------------------------------
+lib/repositories/grade_repository.dart
