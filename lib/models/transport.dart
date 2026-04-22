@@ -2,7 +2,7 @@
 import 'package:ukulima_mobile_v1/models/rebale.dart';
 
 class Transport {
-  final int id;
+  final int? id;
   final String receiptNumber;
   final int? rebaleId;
   final String driverName;
@@ -27,7 +27,7 @@ class Transport {
   List<Rebale>? rebales;
 
   Transport({
-    required this.id,
+    this.id,
     required this.receiptNumber,
     this.rebaleId,
     required this.driverName,
@@ -53,7 +53,9 @@ class Transport {
 
   factory Transport.fromJson(Map<String, dynamic> json) {
     return Transport(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       receiptNumber: json['receiptNumber'] as String,
       rebaleId: json['rebaleId'] as int?,
       driverName: json['driverName'] as String,
@@ -80,8 +82,7 @@ class Transport {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'receiptNumber': receiptNumber,
       'rebaleId': rebaleId,
       'driverName': driverName,
@@ -103,5 +104,10 @@ class Transport {
       'deviceId': deviceId,
       'syncError': syncError,
     };
+    if (id != null) {
+      map['id'] = id;
+    }
+
+    return map;
   }
 }

@@ -1,6 +1,6 @@
 // lib/models/location.dart
 class Location {
-  final int id;
+  final int? id;
   final String name;
   final String code;
   final String type;
@@ -9,7 +9,7 @@ class Location {
   final DateTime updatedAt;
 
   Location({
-    required this.id,
+    this.id,
     required this.name,
     required this.code,
     required this.type,
@@ -20,7 +20,9 @@ class Location {
 
   factory Location.fromJson(Map<String, dynamic> json) {
     return Location(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       name: json['name'] as String,
       code: json['code'] as String,
       type: json['type'] as String,
@@ -31,8 +33,7 @@ class Location {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'name': name,
       'code': code,
       'type': type,
@@ -40,5 +41,10 @@ class Location {
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
+    if (id != null) {
+      map['id'] = id;
+    }
+
+    return map;
   }
 }

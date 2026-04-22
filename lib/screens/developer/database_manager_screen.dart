@@ -1,7 +1,9 @@
 // lib/screens/developer/database_manager_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
+import 'package:ukulima_mobile_v1/screens/developer/table_content_screen.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/database/app_database.dart';
 import '../../widgets/common/animated_app_bar.dart';
@@ -17,11 +19,20 @@ class _DatabaseManagerScreenState extends State<DatabaseManagerScreen> {
   final AppDatabase _database = AppDatabase();
   Map<String, int> _tableStats = {};
   bool _isLoading = false;
+  String _dbPath = 'Loading...';
 
   @override
   void initState() {
     super.initState();
     _loadStats();
+    getAppDatabasePath();
+  }
+
+
+  Future<String?> getAppDatabasePath() async {
+    SharedPreferences sp = await SharedPreferences.getInstance();
+    _dbPath = sp.getString(AppConfig.DB_PATH) ?? 'Failed to load path';
+    return sp.getString(AppConfig.DB_PATH);
   }
 
   Future<void> _loadStats() async {
@@ -252,6 +263,7 @@ class _DatabaseManagerScreenState extends State<DatabaseManagerScreen> {
           _buildInfoRow('Device ID', AppConfig.deviceId),
           _buildInfoRow('Total Tables', _tableStats.length.toString()),
           _buildInfoRow('Total Records', _getTotalRecords().toString()),
+          _buildInfoRow('DB path', _dbPath),
         ],
       ),
     );
@@ -285,36 +297,99 @@ class _DatabaseManagerScreenState extends State<DatabaseManagerScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          ..._tableStats.entries.map((entry) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _formatTableName(entry.key),
-                  style: const TextStyle(fontWeight: FontWeight.w500),
+          // ..._tableStats.entries.map((entry) => Padding(
+          //   padding: const EdgeInsets.symmetric(vertical: 8),
+          //   child: Row(
+          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //     children: [
+          //       Text(
+          //         _formatTableName(entry.key),
+          //         style: const TextStyle(fontWeight: FontWeight.w500),
+          //       ),
+          //       Container(
+          //         padding: const EdgeInsets.symmetric(
+          //           horizontal: 12,
+          //           vertical: 4,
+          //         ),
+          //         decoration: BoxDecoration(
+          //           color: Theme.of(context).colorScheme.primaryContainer,
+          //           borderRadius: BorderRadius.circular(20),
+          //         ),
+          //         child: Text(
+          //           '${entry.value} records',
+          //           style: TextStyle(
+          //             color: Theme.of(context).colorScheme.primary,
+          //             fontWeight: FontWeight.w600,
+          //             fontSize: 12,
+          //           ),
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // )),
+          ..._tableStats.entries.map((entry) => InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => TableContentScreen(
+                    tableName: entry.key,
+                  ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _formatTableName(entry.key),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${entry.value} records',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${entry.value} records',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           )),
+          // ..._tableStats.entries.map((entry) => ListTile(
+          //   title: Text(_formatTableName(entry.key)),
+          //   trailing: Container(
+          //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          //     decoration: BoxDecoration(
+          //       color: Theme.of(context).colorScheme.primaryContainer,
+          //       borderRadius: BorderRadius.circular(20),
+          //     ),
+          //     child: Text('${entry.value} rows'),
+          //   ),
+          //   onTap: () {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(
+          //         builder: (context) => TableContentScreen(
+          //           tableName: entry.key,
+          //         ),
+          //       ),
+          //     );
+          //   },
+          // )),
         ],
       ),
     );
@@ -397,15 +472,19 @@ class _DatabaseManagerScreenState extends State<DatabaseManagerScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Text(
             label,
             style: TextStyle(color: Colors.grey.shade600),
           ),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+          Expanded(
+            child: Text(
+              textAlign: TextAlign.right,
+              value,
+              softWrap: true,
+              style: const TextStyle(fontWeight: FontWeight.w600,),
+            ),
           ),
         ],
       ),

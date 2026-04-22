@@ -5,7 +5,7 @@ class ReferenceTables {
       id INTEGER PRIMARY KEY,
       name TEXT NOT NULL,
       code TEXT NOT NULL UNIQUE,
-      type TEXT NOT NULL CHECK (type IN ('country', 'region', 'cpp', 'zone', 'district', 'ward', 'street')),
+      type TEXT NOT NULL CHECK (type IN ('country', 'region', 'cpp', 'extension', 'zone', 'district', 'ward', 'street')),
       parentId INTEGER,
       createdAt TEXT NOT NULL,
       updatedAt TEXT NOT NULL,
@@ -53,6 +53,8 @@ class ReferenceTables {
       roleId INTEGER NOT NULL,
       code TEXT NOT NULL UNIQUE,
       locationId INTEGER,
+      cppId INTEGER,
+      extensionId INTEGER,
       warehouseId INTEGER,
       isActive INTEGER NOT NULL DEFAULT 1,
       isLoggedIn INTEGER DEFAULT 0,
@@ -60,6 +62,8 @@ class ReferenceTables {
       updatedAt TEXT NOT NULL,
       FOREIGN KEY (roleId) REFERENCES roles(id),
       FOREIGN KEY (locationId) REFERENCES locations(id),
+      FOREIGN KEY (cppId) REFERENCES locations(id),
+      FOREIGN KEY (extensionId) REFERENCES locations(id),
       FOREIGN KEY (warehouseId) REFERENCES warehouses(id)
     )
   ''';

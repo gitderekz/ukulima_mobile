@@ -3,7 +3,7 @@ import 'package:ukulima_mobile_v1/models/bale.dart';
 import 'package:ukulima_mobile_v1/models/farmer.dart';
 
 class Purchase {
-  final int id;
+  final int? id;
   final String receiptNumber;
   final int farmerId;
   final int buyerId;
@@ -24,7 +24,7 @@ class Purchase {
   Farmer? farmer;
 
   Purchase({
-    required this.id,
+    this.id,
     required this.receiptNumber,
     required this.farmerId,
     required this.buyerId,
@@ -46,7 +46,9 @@ class Purchase {
 
   factory Purchase.fromJson(Map<String, dynamic> json) {
     return Purchase(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       receiptNumber: json['receiptNumber'] as String,
       farmerId: json['farmerId'] as int,
       buyerId: json['buyerId'] as int,
@@ -66,8 +68,7 @@ class Purchase {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'receiptNumber': receiptNumber,
       'farmerId': farmerId,
       'buyerId': buyerId,
@@ -84,5 +85,10 @@ class Purchase {
       'deviceId': deviceId,
       'syncError': syncError,
     };
+    if (id != null) {
+      map['id'] = id;
+    }
+
+    return map;
   }
 }

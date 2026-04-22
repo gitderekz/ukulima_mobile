@@ -1,7 +1,10 @@
 // lib/models/sync_models.dart
 import 'package:ukulima_mobile_v1/models/bale.dart';
+import 'package:ukulima_mobile_v1/models/crop.dart';
 import 'package:ukulima_mobile_v1/models/farmer.dart';
+import 'package:ukulima_mobile_v1/models/grade.dart';
 import 'package:ukulima_mobile_v1/models/loan.dart';
+import 'package:ukulima_mobile_v1/models/location.dart';
 
 class SyncDownloadResponse {
   final bool success;

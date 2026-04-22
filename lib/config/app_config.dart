@@ -2,10 +2,13 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ukulima_mobile_v1/core/database/app_database.dart';
 import 'package:uuid/uuid.dart';
 // import 'app_config.dart';
 
 class AppConfig {
+  static const bool isRelease = bool.fromEnvironment('dart.vm.product');
+
   static const String appName = 'Ukulima ERP';
   static const String version = '1.0.0';
 
@@ -16,6 +19,7 @@ class AppConfig {
 
   // Database Configuration
   static const String databaseName = 'ukulima_offline.db';
+  static const String DB_PATH = 'DB_PATH';
   static const int databaseVersion = 1;
 
   // Sync Configuration

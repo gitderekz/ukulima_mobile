@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:ukulima_mobile_v1/screens/developer/error_logs_screen.dart';
+import 'package:ukulima_mobile_v1/screens/developer/table_content_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'config/app_config.dart';
 import 'config/theme.dart';
@@ -237,6 +238,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
           '/profile',
           '/settings',
           '/database-manager',
+          '/table-content'
         ];
 
         if (protectedRoutes.contains(settings.name) && !authProvider.isAuthenticated) {
@@ -306,6 +308,10 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
         '/settings': (context) => const UserProfileScreen(),
         '/database-manager': (context) => const DatabaseManagerScreen(),
         '/error-logs': (context) => const ErrorLogsScreen(),
+        '/table-content': (context) {
+          final args = ModalRoute.of(context)!.settings.arguments as Map<String, String>;
+          return TableContentScreen(tableName: args['tableName']!);
+        },
       },
     );
   }

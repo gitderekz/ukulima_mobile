@@ -41,7 +41,7 @@ class ErrorLogRepository {
     return result.map((json) => ErrorLog.fromJson(json)).toList();
   }
 
-  Future<void> deleteLog(int id) async {
+  Future<void> deleteLog(int? id) async {
     final db = await _database.database;
     await db.delete('error_logs', where: 'id = ?', whereArgs: [id]);
   }

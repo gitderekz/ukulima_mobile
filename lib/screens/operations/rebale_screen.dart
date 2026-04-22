@@ -1,6 +1,8 @@
 // lib/screens/operations/rebale_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ukulima_mobile_v1/models/crop.dart';
+import 'package:ukulima_mobile_v1/models/grade.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/sync_provider.dart';
@@ -313,6 +315,65 @@ class _RebaleScreenState extends State<RebaleScreen>
     setState(() => _searchResults = []);
   }
 
+  // Future<void> _completeRebaling1() async {
+  //   if (_isSubmitting) return;
+  //   if (_accumulatedRebales.isEmpty) {
+  //     _showSnackBar('No rebales to process', isError: true);
+  //     return;
+  //   }
+  //
+  //   setState(() => _isSubmitting = true);
+  //
+  //   try {
+  //     // final receiptNumber = 'REB-${DateTime.now().microsecondsSinceEpoch}';
+  //     final receiptNumber =
+  //         'REB-${AppConfig.deviceId}-${DateTime.now().microsecondsSinceEpoch}';
+  //     final rebalesData = _accumulatedRebales.map((r) => Rebale(
+  //       // id: 0,
+  //       rebaleTag: r.rebaleTag,
+  //       receiptNumber: receiptNumber,//'REB-${DateTime.now().millisecondsSinceEpoch}',
+  //       cropId: r.cropId,
+  //       gradeId: r.gradeId,
+  //       totalMass: r.mass,
+  //       price: r.price,
+  //       totalAmount: r.totalAmount,
+  //       warehouseId: context.read<AuthProvider>().currentUser?.warehouseId ?? 1,
+  //       buyerId: context.read<AuthProvider>().currentUser!.id!,
+  //       sourceBaleIds: r.sourceBaleIds.isNotEmpty ? r.sourceBaleIds.join(',') : null,
+  //       rebaleDate: DateTime.now(),
+  //       status: 'stored',
+  //       createdAt: DateTime.now(),
+  //       updatedAt: DateTime.now(),
+  //       deviceId: AppConfig.deviceId,
+  //     )).toList();
+  //
+  //     // for (final rebale in rebalesData) {
+  //     //   await _rebaleRepository.createRebale(rebale, rebale.sourceBaleIds != null
+  //     //       ? rebale.sourceBaleIds!.split(',').map(int.parse).toList()
+  //     //       : []);
+  //     // }
+  //     await _rebaleRepository.createRebalesBatch(rebalesData);
+  //
+  //     // slight delay (optional but helps)
+  //     await Future.delayed(const Duration(milliseconds: 100));
+  //
+  //     context.read<SyncProvider>().markPendingSync();
+  //
+  //     _showReceipt(rebalesData);
+  //
+  //     setState(() => _accumulatedRebales.clear());
+  //
+  //     _showSnackBar('Rebaling completed successfully');
+  //   } catch (e) {
+  //     _showSnackBar('Failed to complete rebaling: $e', isError: true);
+  //   } finally {
+  //     setState(() => _isSubmitting = false);
+  //   }
+  // }
+
+  // lib/screens/operations/rebale_screen.dart
+// Updated _completeRebaling method
+
   Future<void> _completeRebaling() async {
     if (_isSubmitting) return;
     if (_accumulatedRebales.isEmpty) {
@@ -323,45 +384,66 @@ class _RebaleScreenState extends State<RebaleScreen>
     setState(() => _isSubmitting = true);
 
     try {
-      // final receiptNumber = 'REB-${DateTime.now().microsecondsSinceEpoch}';
-      final receiptNumber =
-          'REB-${AppConfig.deviceId}-${DateTime.now().microsecondsSinceEpoch}';
-      final rebalesData = _accumulatedRebales.map((r) => Rebale(
-        // id: 0,
-        rebaleTag: r.rebaleTag,
-        receiptNumber: receiptNumber,//'REB-${DateTime.now().millisecondsSinceEpoch}',
-        cropId: r.cropId,
-        gradeId: r.gradeId,
-        totalMass: r.mass,
-        price: r.price,
-        totalAmount: r.totalAmount,
-        warehouseId: context.read<AuthProvider>().currentUser?.warehouseId ?? 1,
-        buyerId: context.read<AuthProvider>().currentUser!.id,
-        sourceBaleIds: r.sourceBaleIds.isNotEmpty ? r.sourceBaleIds.join(',') : null,
-        rebaleDate: DateTime.now(),
-        status: 'stored',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-        deviceId: AppConfig.deviceId,
-      )).toList();
+      final authProvider = context.read<AuthProvider>();
+      final user = authProvider.currentUser;
+      final now = DateTime.now();
+      final baseReceiptNumber = 'REB-${AppConfig.deviceId}-${now.millisecondsSinceEpoch}';
 
-      // for (final rebale in rebalesData) {
-      //   await _rebaleRepository.createRebale(rebale, rebale.sourceBaleIds != null
-      //       ? rebale.sourceBaleIds!.split(',').map(int.parse).toList()
-      //       : []);
-      // }
-      await _rebaleRepository.createRebalesBatch(rebalesData);
+      // Prepare rebales and their bale IDs
+      final rebalesList = <Rebale>[];
+      final baleIdsList = <List<int>>[];
 
-      // slight delay (optional but helps)
-      await Future.delayed(const Duration(milliseconds: 100));
+      for (var i = 0; i < _accumulatedRebales.length; i++) {
+        final r = _accumulatedRebales[i];
 
-      context.read<SyncProvider>().markPendingSync();
+        // 🔥 FIX: Clean way to get non-nullable List<int>
+        final baleIds = r.sourceBaleIds.whereType<int>().toList();
 
-      _showReceipt(rebalesData);
+        final rebale = Rebale(
+          id: 0,
+          rebaleTag: r.rebaleTag,
+          receiptNumber: '$baseReceiptNumber-${i + 1}',
+          cropId: r.cropId,
+          gradeId: r.gradeId,
+          totalMass: r.mass,
+          price: r.price,
+          totalAmount: r.totalAmount,
+          warehouseId: user?.warehouseId ?? 1,
+          buyerId: user?.id ?? 1,
+          sourceBaleIds: baleIds.isNotEmpty ? baleIds.join(',') : null,
+          rebaleDate: now,
+          status: 'stored',
+          createdAt: now,
+          updatedAt: now,
+          deviceId: AppConfig.deviceId,
+        );
 
-      setState(() => _accumulatedRebales.clear());
+        rebalesList.add(rebale);
+        baleIdsList.add(baleIds);
+      }
 
-      _showSnackBar('Rebaling completed successfully');
+      final createdRebales = await _rebaleRepository.createRebalesBatch(
+        rebalesList,
+        baleIdsList,
+      );
+
+      if (createdRebales == null || createdRebales.isEmpty) {
+        throw Exception('Failed to create rebales');
+      }
+
+      if (mounted) {
+        context.read<SyncProvider>().markPendingSync();
+      }
+
+      _showReceipt(createdRebales);
+
+      setState(() {
+        _accumulatedRebales.clear();
+        _editingRebale = null;
+      });
+
+      _showSnackBar('${createdRebales.length} rebale(s) created successfully');
+
     } catch (e) {
       _showSnackBar('Failed to complete rebaling: $e', isError: true);
     } finally {
@@ -1047,7 +1129,7 @@ class AccumulatedRebale {
   final double mass;
   final double price;
   final double totalAmount;
-  final List<int> sourceBaleIds;
+  final List<int?> sourceBaleIds;
   final Crop? crop;
   final Grade? grade;
 

@@ -47,7 +47,9 @@ class Rebale {
 
   factory Rebale.fromJson(Map<String, dynamic> json) {
     return Rebale(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       rebaleTag: json['rebaleTag'] as String,
       receiptNumber: json['receiptNumber'] as String,
       cropId: json['cropId'] as int,
@@ -69,8 +71,7 @@ class Rebale {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'rebaleTag': rebaleTag,
       'receiptNumber': receiptNumber,
       'cropId': cropId,
@@ -89,5 +90,10 @@ class Rebale {
       'deviceId': deviceId,
       'syncError': syncError,
     };
+    if (id != null) {
+      map['id'] = id;
+    }
+
+    return map;
   }
 }

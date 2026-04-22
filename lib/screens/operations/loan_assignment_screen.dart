@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
+import 'package:ukulima_mobile_v1/core/services/printing_service.dart';
 import 'package:ukulima_mobile_v1/models/user.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
@@ -61,7 +62,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
       setState(() {
         _loanTypes = loanTypes;
         for (final loan in loanTypes) {
-          _loanQuantities[loan.id] = 0;
+          _loanQuantities[loan.id!] = 0;
         }
       });
     } catch (e) {
@@ -112,7 +113,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
         if (entry.value > 0) {
           final farmerLoan = FarmerLoan(
             id: 0,
-            farmerId: _selectedFarmer!.id,
+            farmerId: _selectedFarmer!.id!,
             loanId: entry.key,
             quantity: entry.value,
             totalAmount: entry.value * _loanTypes.firstWhere((l) => l.id == entry.key).price,
@@ -137,7 +138,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
       setState(() {
         _selectedFarmer = null;
         for (final loan in _loanTypes) {
-          _loanQuantities[loan.id] = 0;
+          _loanQuantities[loan.id!] = 0;
         }
         _totalAmount = 0;
       });
@@ -475,7 +476,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
                   initialValue: quantity,
                   min: 0,
                   max: 10000,
-                  onChanged: (value) => _updateQuantity(loan.id, value),
+                  onChanged: (value) => _updateQuantity(loan.id!, value),
                 ),
               ),
               const SizedBox(width: 12),
@@ -523,6 +524,33 @@ class LoanReceiptSheet extends StatelessWidget {
     required this.loans,
     required this.totalAmount,
   });
+
+  Future<void> _printReceipt(BuildContext context) async {
+    final printingService = PrintingService();
+
+    final items = loans.map((item) {
+      final loan = item['loan'] as Loan;
+      return {
+        'name': loan.name,
+        'quantity': '${item['quantity']} ${loan.unit}',
+        'amount': item['amount'],
+      };
+    }).toList();
+
+    await printingService.printReceipt(
+      context: context,
+      title: 'LOAN ASSIGNMENT RECEIPT',
+      data: {
+        'Farmer': '${farmer.firstName} ${farmer.lastName}',
+        'Farmer Code': farmer.code ?? 'N/A',
+        'Phone': farmer.phone ?? 'N/A',
+      },
+      items: items,
+      totalAmount: totalAmount,
+      receiptNumber: 'LOAN-${DateTime.now().millisecondsSinceEpoch}',
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -642,10 +670,7 @@ class LoanReceiptSheet extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      // Print receipt
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => _printReceipt(context),
                     icon: const Icon(Icons.print),
                     label: const Text('Print'),
                   ),

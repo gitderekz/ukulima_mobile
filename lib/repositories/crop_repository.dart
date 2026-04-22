@@ -1,4 +1,6 @@
 // lib/repositories/crop_repository.dart
+import 'package:ukulima_mobile_v1/models/crop.dart';
+
 import '../core/database/app_database.dart';
 import '../models/bale.dart';
 

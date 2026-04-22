@@ -1,6 +1,6 @@
 // lib/models/user.dart
 class User {
-  final int id;
+  final int? id;
   final String firstName;
   final String lastName;
   final String email;
@@ -10,6 +10,8 @@ class User {
   final int roleId;
   final String code;
   final int? locationId;
+  final int? cppId;          // NEW
+  final int? extensionId;    // NEW
   final int? warehouseId;
   final bool isActive;
   final bool isLoggedIn;
@@ -17,7 +19,7 @@ class User {
   final DateTime updatedAt;
 
   User({
-    required this.id,
+    this.id,
     required this.firstName,
     required this.lastName,
     required this.email,
@@ -27,6 +29,8 @@ class User {
     required this.roleId,
     required this.code,
     this.locationId,
+    this.cppId,
+    this.extensionId,
     this.warehouseId,
     required this.isActive,
     this.isLoggedIn = false,
@@ -36,7 +40,9 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       firstName: json['firstName'] as String,
       lastName: json['lastName'] as String,
       email: json['email'] as String,
@@ -46,6 +52,12 @@ class User {
       roleId: json['roleId'] as int,
       code: json['code'] as String,
       locationId: json['locationId'] as int?,
+      cppId: json['cppId'] != null
+          ? (json['cppId'] as num).toInt()
+          : null,
+      extensionId: json['extensionId'] != null
+          ? (json['extensionId'] as num).toInt()
+          : null,
       warehouseId: json['warehouseId'] as int?,
       isActive: json['isActive'] == 1 || json['isActive'] == true,
       isLoggedIn: json['isLoggedIn'] == 1 || json['isLoggedIn'] == true,
@@ -55,8 +67,7 @@ class User {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'firstName': firstName,
       'lastName': lastName,
       'email': email,
@@ -66,12 +77,19 @@ class User {
       'roleId': roleId,
       'code': code,
       'locationId': locationId,
+      'cppId': cppId,
+      'extensionId': extensionId,
       'warehouseId': warehouseId,
       'isActive': isActive ? 1 : 0,
       'isLoggedIn': isLoggedIn ? 1 : 0,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
+    if (id != null) {
+      map['id'] = id;
+    }
+
+    return map;
   }
 
   User copyWith({
@@ -85,6 +103,8 @@ class User {
     int? roleId,
     String? code,
     int? locationId,
+    int? cppId,
+    int? extensionId,
     int? warehouseId,
     bool? isActive,
     bool? isLoggedIn,
@@ -102,6 +122,8 @@ class User {
       roleId: roleId ?? this.roleId,
       code: code ?? this.code,
       locationId: locationId ?? this.locationId,
+      cppId: cppId ?? this.cppId,
+      extensionId: extensionId ?? this.extensionId,
       warehouseId: warehouseId ?? this.warehouseId,
       isActive: isActive ?? this.isActive,
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,

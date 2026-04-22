@@ -1,4 +1,5 @@
 // lib/core/database/app_database.dart
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
@@ -19,9 +20,21 @@ class AppDatabase {
   }
 
   Future<Database> _initDatabase() async {
+    SharedPreferences sp = await SharedPreferences.getInstance();
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, AppConfig.databaseName);
     print('Database path: $path');
+    // SET DATABASE PATH TO SHARED PREFERENCES
+    await sp.setString(AppConfig.DB_PATH, path);
+    // Instructions on how to access the database path from other parts of the app:
+    // 1. Import SharedPreferences and AppConfig:
+    //    import 'package:shared_preferences/shared_preferences.dart';
+    //    import 'package:ukulima_mobile_v1/config/app_config.dart';
+    // 2. Create a method to retrieve the database path:
+    //    Future<String?> getDatabasePath() async {
+    //      SharedPreferences sp = await SharedPreferences.getInstance();
+    //      return sp.getString(AppConfig.DB_PATH);
+    //    }
 
     return await openDatabase(
       path,

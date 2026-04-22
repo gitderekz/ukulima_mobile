@@ -20,6 +20,7 @@ class AnimatedAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      automaticallyImplyLeading: leading == null, // 👈 KEY FIX
       title: Hero(
         tag: 'app_bar_title',
         child: Material(
@@ -33,7 +34,11 @@ class AnimatedAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       centerTitle: centerTitle,
-      leading: leading,
+      leading: leading == null && !Navigator.canPop(context)?
+      IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.pushNamed(context, '/main'),
+      ):leading,
       actions: actions,
       backgroundColor: backgroundColor,
       elevation: 0,

@@ -37,29 +37,103 @@ class _SyncScreenState extends State<SyncScreen>
     super.dispose();
   }
 
+  // Future<void> _performSync() async {
+  //   setState(() {
+  //     _currentStatus = SyncStatus.syncing;
+  //     _statusMessage = 'Downloading reference data...';
+  //     _progress = 0.2;
+  //   });
+  //
+  //   try {
+  //     // Download reference data
+  //     final downloadResult = await _syncService.downloadReferenceData();
+  //     print('Download result: ${downloadResult.success}, ${downloadResult.error}');
+  //     print('Download result: ${downloadResult}}');
+  //
+  //     if (!downloadResult.success) {
+  //       throw Exception(downloadResult.error);
+  //     }
+  //
+  //     setState(() {
+  //       _progress = 0.5;
+  //       _statusMessage = 'Uploading pending records...';
+  //     });
+  //
+  //     // Upload pending records
+  //     final uploadResult = await _syncService.uploadPendingRecords();
+  //
+  //     setState(() {
+  //       _progress = 1.0;
+  //       _currentStatus = SyncStatus.completed;
+  //       _statusMessage = 'Sync completed successfully';
+  //       _lastSyncSummary = SyncSummary(
+  //         timestamp: DateTime.now(),
+  //         recordsSynced: uploadResult.data?['total'] ?? 0,
+  //       );
+  //     });
+  //
+  //     // Update provider
+  //     if (mounted) {
+  //       context.read<SyncProvider>().updateLastSync();
+  //     }
+  //
+  //   } catch (e) {
+  //     setState(() {
+  //       _currentStatus = SyncStatus.error;
+  //       _statusMessage = 'Sync failed: ${e.toString()}';
+  //       _progress = 0;
+  //     });
+  //   }
+  // }
+  // lib/screens/sync/sync_screen.dart
+// Updated _performSync method - UPLOAD FIRST to prevent data loss
+
+
+  void _showSnackBar(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
   Future<void> _performSync() async {
+    print('Performing sync...');
     setState(() {
       _currentStatus = SyncStatus.syncing;
-      _statusMessage = 'Downloading reference data...';
-      _progress = 0.2;
+      _statusMessage = 'Checking pending records...';
+      _progress = 0.1;
     });
 
     try {
-      // Download reference data
-      final downloadResult = await _syncService.downloadReferenceData();
-      print('Download result: ${downloadResult.success}, ${downloadResult.error}');
+      // 🔥 STEP 1: UPLOAD FIRST - Prevent data loss!
+      setState(() {
+        _progress = 0.2;
+        _statusMessage = 'Uploading pending records...';
+      });
 
-      if (!downloadResult.success) {
-        throw Exception(downloadResult.error);
+      final uploadResult = await _syncService.uploadPendingRecords();
+      print('uploadResult : ${uploadResult.success}, ${uploadResult.error}, ${uploadResult.data}');
+
+      if (!uploadResult.success) {
+        // Don't throw - continue with download even if upload fails
+        _showSnackBar('Upload completed with issues: ${uploadResult.error}', isError: true);
       }
 
       setState(() {
         _progress = 0.5;
-        _statusMessage = 'Uploading pending records...';
+        _statusMessage = 'Downloading reference data...';
       });
 
-      // Upload pending records
-      final uploadResult = await _syncService.uploadPendingRecords();
+      // 🔥 STEP 2: DOWNLOAD REFERENCE DATA
+      final downloadResult = await _syncService.downloadReferenceData();
+
+      if (!downloadResult.success) {
+        throw Exception(downloadResult.error);
+      }
 
       setState(() {
         _progress = 1.0;
@@ -74,6 +148,7 @@ class _SyncScreenState extends State<SyncScreen>
       // Update provider
       if (mounted) {
         context.read<SyncProvider>().updateLastSync();
+        await context.read<SyncProvider>().refreshPendingCounts();
       }
 
     } catch (e) {

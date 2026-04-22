@@ -50,7 +50,9 @@ class SyncService {
 
   // Upload pending records to server
   Future<SyncResult> uploadPendingRecords() async {
+    print('Uploading pending records...');
     final pendingRecords = await _syncQueue.getPendingRecords();
+    print('Pending records count: ${pendingRecords.length}');
 
     if (pendingRecords.isEmpty) {
       return SyncResult.success({'message': 'No pending records'});

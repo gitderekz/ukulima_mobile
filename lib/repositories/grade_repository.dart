@@ -1,4 +1,6 @@
 // lib/repositories/grade_repository.dart
+import 'package:ukulima_mobile_v1/models/grade.dart';
+
 import '../core/database/app_database.dart';
 import '../models/bale.dart';
 

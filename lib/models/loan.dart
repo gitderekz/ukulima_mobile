@@ -1,6 +1,6 @@
 // lib/models/loan.dart
 class Loan {
-  final int id;
+  final int? id;
   final String name;
   final String type;
   final double price;
@@ -10,7 +10,7 @@ class Loan {
   final DateTime updatedAt;
 
   Loan({
-    required this.id,
+    this.id,
     required this.name,
     required this.type,
     required this.price,
@@ -22,7 +22,9 @@ class Loan {
 
   factory Loan.fromJson(Map<String, dynamic> json) {
     return Loan(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       name: json['name'] as String,
       type: json['type'] as String,
       price: (json['price'] as num).toDouble(),
@@ -100,8 +102,7 @@ class FarmerLoan {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'farmerId': farmerId,
       'loanId': loanId,
       'quantity': quantity,
@@ -115,5 +116,10 @@ class FarmerLoan {
       'deviceId': deviceId,
       'syncError': syncError,
     };
+    if (id != null) {
+      map['id'] = id;
+    }
+
+    return map;
   }
 }

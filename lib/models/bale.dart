@@ -1,8 +1,10 @@
 // lib/models/bale.dart
 import 'package:ukulima_mobile_v1/config/app_config.dart';
+import 'package:ukulima_mobile_v1/models/crop.dart';
+import 'package:ukulima_mobile_v1/models/grade.dart';
 
 class Bale {
-  final int id;
+  final int? id;
   final String baleTag;
   final int purchaseId;
   final int cropId;
@@ -22,7 +24,7 @@ class Bale {
   Grade? grade;
 
   Bale({
-    required this.id,
+    this.id,
     required this.baleTag,
     required this.purchaseId,
     required this.cropId,
@@ -43,7 +45,9 @@ class Bale {
 
   factory Bale.fromJson(Map<String, dynamic> json) {
     return Bale(
-      id: json['id'] as int? ?? 0,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       baleTag: json['baleTag'] as String,
       purchaseId: json['purchaseId'] as int,
       cropId: json['cropId'] as int,
@@ -67,8 +71,7 @@ class Bale {
 
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map =  {
       'baleTag': baleTag,
       'purchaseId': purchaseId,
       'cropId': cropId,
@@ -84,51 +87,9 @@ class Bale {
       'deviceId': deviceId,
       'syncError': syncError,
     };
-  }
-}
-
-class Crop {
-  final int id;
-  final String name;
-  final String code;
-  final String? description;
-
-  Crop({
-    required this.id,
-    required this.name,
-    required this.code,
-    this.description,
-  });
-
-  factory Crop.fromJson(Map<String, dynamic> json) {
-    return Crop(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      code: json['code'] as String,
-      description: json['description'] as String?,
-    );
-  }
-}
-
-class Grade {
-  final int id;
-  final String name;
-  final String code;
-  final String? description;
-
-  Grade({
-    required this.id,
-    required this.name,
-    required this.code,
-    this.description,
-  });
-
-  factory Grade.fromJson(Map<String, dynamic> json) {
-    return Grade(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      code: json['code'] as String,
-      description: json['description'] as String?,
-    );
+    if (id != null) {
+      map['id'] = id;
+    }
+    return map;
   }
 }

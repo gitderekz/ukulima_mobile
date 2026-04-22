@@ -135,6 +135,70 @@ class _TransportScreenState extends State<TransportScreen>
     _showSnackBar('Rebale removed');
   }
 
+  // Future<void> _createTransport() async {
+  //   if (!_formKey.currentState!.validate()) return;
+  //
+  //   if (_selectedRebales.isEmpty) {
+  //     _showSnackBar('Please select at least one rebale', isError: true);
+  //     return;
+  //   }
+  //
+  //   if (_originLocation == null || _destinationLocation == null) {
+  //     _showSnackBar('Please select origin and destination locations', isError: true);
+  //     return;
+  //   }
+  //
+  //   setState(() => _isSubmitting = true);
+  //
+  //   try {
+  //     final totalMass = _selectedRebales.fold(0.0, (sum, r) => sum + r.totalMass);
+  //     final totalAmount = _selectedRebales.fold(0.0, (sum, r) => sum + r.totalAmount);
+  //
+  //     final transport = Transport(
+  //       id: 0,
+  //       receiptNumber: 'TRN-${DateTime.now().millisecondsSinceEpoch}',
+  //       driverName: _driverNameController.text.trim(),
+  //       driverPhone: _driverPhoneController.text.trim(),
+  //       truckPlate1: _truckPlate1Controller.text.trim().toUpperCase(),
+  //       truckPlate2: _truckPlate2Controller.text.trim().toUpperCase().isEmpty
+  //           ? null
+  //           : _truckPlate2Controller.text.trim().toUpperCase(),
+  //       totalMass: totalMass,
+  //       totalAmount: totalAmount,
+  //       buyerId: context.read<AuthProvider>().currentUser!.id!,
+  //       warehouseId: context.read<AuthProvider>().currentUser?.warehouseId ?? 1,
+  //       originLocationId: _originLocation!.id!,
+  //       destinationLocationId: _destinationLocation!.id!,
+  //       status: 'in_transit',
+  //       transportDate: DateTime.now(),
+  //       arrivalDate: null,
+  //       createdAt: DateTime.now(),
+  //       updatedAt: DateTime.now(),
+  //       deviceId: AppConfig.deviceId,
+  //     );
+  //
+  //     final rebaleIds = _selectedRebales.map((r) => r.id).toList();
+  //     await _transportRepository.createTransport(transport, rebaleIds);
+  //
+  //     context.read<SyncProvider>().markPendingSync();
+  //
+  //     final selectedRebales = List<Rebale>.from(_selectedRebales);
+  //     final origin = _originLocation;
+  //     final destination = _destinationLocation;
+  //     _showReceipt(transport,selectedRebales, origin, destination);
+  //     _resetForm();
+  //
+  //     _showSnackBar('Transport created successfully');
+  //   } catch (e) {
+  //     _showSnackBar('Failed to create transport: $e', isError: true);
+  //   } finally {
+  //     setState(() => _isSubmitting = false);
+  //   }
+  // }
+
+  // lib/screens/operations/transport_screen.dart
+// Updated _createTransport method
+
   Future<void> _createTransport() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -151,44 +215,81 @@ class _TransportScreenState extends State<TransportScreen>
     setState(() => _isSubmitting = true);
 
     try {
+      final authProvider = context.read<AuthProvider>();
+      final user = authProvider.currentUser;
+      final now = DateTime.now();
+
+      // Calculate totals
       final totalMass = _selectedRebales.fold(0.0, (sum, r) => sum + r.totalMass);
       final totalAmount = _selectedRebales.fold(0.0, (sum, r) => sum + r.totalAmount);
 
+      // Generate receipt number
+      final receiptNumber = 'TRN-${AppConfig.deviceId}-${now.millisecondsSinceEpoch}';
+
+      // Create transport object
       final transport = Transport(
         id: 0,
-        receiptNumber: 'TRN-${DateTime.now().millisecondsSinceEpoch}',
+        receiptNumber: receiptNumber,
+        rebaleId: null, // We're using junction table, so this can be null
         driverName: _driverNameController.text.trim(),
         driverPhone: _driverPhoneController.text.trim(),
         truckPlate1: _truckPlate1Controller.text.trim().toUpperCase(),
-        truckPlate2: _truckPlate2Controller.text.trim().toUpperCase().isEmpty
+        truckPlate2: _truckPlate2Controller.text.trim().isEmpty
             ? null
             : _truckPlate2Controller.text.trim().toUpperCase(),
         totalMass: totalMass,
         totalAmount: totalAmount,
-        buyerId: context.read<AuthProvider>().currentUser!.id,
-        warehouseId: context.read<AuthProvider>().currentUser?.warehouseId ?? 1,
-        originLocationId: _originLocation!.id,
-        destinationLocationId: _destinationLocation!.id,
+        buyerId: user?.id ?? 1,
+        warehouseId: user?.warehouseId ?? 1,
+        originLocationId: _originLocation!.id!,
+        destinationLocationId: _destinationLocation!.id!,
         status: 'in_transit',
-        transportDate: DateTime.now(),
+        transportDate: now,
         arrivalDate: null,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        createdAt: now,
+        updatedAt: now,
         deviceId: AppConfig.deviceId,
       );
 
-      final rebaleIds = _selectedRebales.map((r) => r.id).toList();
-      await _transportRepository.createTransport(transport, rebaleIds);
+      // Get rebale IDs (filter out nulls)
+      final rebaleIds = _selectedRebales
+          .map((r) => r.id)
+          .where((id) => id != null)
+          .cast<int>()
+          .toList();
 
-      context.read<SyncProvider>().markPendingSync();
+      if (rebaleIds.isEmpty) {
+        throw Exception('No valid rebale IDs found');
+      }
 
+      // ✅ Call single creation method with rebale IDs
+      final createdTransport = await _transportRepository.createTransport(
+        transport,
+        rebaleIds,
+      );
+
+      if (createdTransport == null) {
+        throw Exception('Failed to create transport');
+      }
+
+      // Mark for sync
+      if (mounted) {
+        context.read<SyncProvider>().markPendingSync();
+      }
+
+      // Store data for receipt before resetting
       final selectedRebales = List<Rebale>.from(_selectedRebales);
       final origin = _originLocation;
       final destination = _destinationLocation;
-      _showReceipt(transport,selectedRebales, origin, destination);
+
+      // Show receipt
+      _showReceipt(createdTransport, selectedRebales, origin!, destination!);
+
+      // Reset form
       _resetForm();
 
-      _showSnackBar('Transport created successfully');
+      _showSnackBar('Transport ${createdTransport.receiptNumber} created successfully');
+
     } catch (e) {
       _showSnackBar('Failed to create transport: $e', isError: true);
     } finally {
@@ -245,9 +346,9 @@ class _TransportScreenState extends State<TransportScreen>
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AnimatedAppBar(
-        title: l10n.transport,
-      ),
+      // appBar: AnimatedAppBar(
+      //   title: l10n.transport,
+      // ),
       body: _isLoading
           ? const Center(child: LoadingIndicator())
           : SingleChildScrollView(

@@ -8,13 +8,23 @@ class OperationalTables {
       code TEXT NOT NULL UNIQUE,
       phone TEXT NOT NULL,
       locationId INTEGER NOT NULL,
+      cppId INTEGER,
+      extensionId INTEGER,
       totalDebt REAL NOT NULL DEFAULT 0,
+
+      originalDeviceId TEXT,
+      originalLocalId INTEGER,
+      syncSource TEXT,
+      syncedAt TEXT,
+      
       createdAt TEXT NOT NULL,
       updatedAt TEXT NOT NULL,
       syncStatus TEXT DEFAULT 'pending',
       deviceId TEXT,
       syncError TEXT,
-      FOREIGN KEY (locationId) REFERENCES locations(id)
+      FOREIGN KEY (locationId) REFERENCES locations(id),
+      FOREIGN KEY (cppId) REFERENCES locations(id),
+      FOREIGN KEY (extensionId) REFERENCES locations(id)
     )
   ''';
 

@@ -33,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen>
   void initState() {
     super.initState();
     _emailController.text = 'dev@ukulima.com';
-    _passwordController.text = 'it123';
+    _passwordController.text = 'developer123';
     _animationController = AnimationController(
       vsync: this,
       duration: AppConstants.pageTransition,

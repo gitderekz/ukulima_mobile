@@ -1,6 +1,6 @@
 // lib/models/error_log.dart
 class ErrorLog {
-  final int id;
+  final int? id;
   final String error;
   final String stackTrace;
   final String screen;
@@ -10,7 +10,7 @@ class ErrorLog {
   final String appVersion;
 
   ErrorLog({
-    required this.id,
+    this.id,
     required this.error,
     required this.stackTrace,
     required this.screen,
@@ -22,7 +22,9 @@ class ErrorLog {
 
   factory ErrorLog.fromJson(Map<String, dynamic> json) {
     return ErrorLog(
-      id: json['id'] as int,
+      id: json['id'] != null
+          ? (json['id'] as num).toInt()
+          : null,
       error: json['error'] as String,
       stackTrace: json['stackTrace'] as String? ?? '',
       screen: json['screen'] as String? ?? 'Unknown',

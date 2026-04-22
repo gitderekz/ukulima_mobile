@@ -27,7 +27,7 @@ class _FarmerLoansScreenState extends State<FarmerLoansScreen>
 
   List<FarmerLoan> _loans = [];
   Map<int, Farmer> _farmerCache = {};
-  Map<int, Loan> _loanTypeCache = {};
+  Map<int?, Loan> _loanTypeCache = {};
   bool _isLoading = true;
   String _filterStatus = 'all';
 
