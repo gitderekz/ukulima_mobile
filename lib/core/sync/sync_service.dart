@@ -651,9 +651,9 @@ class SyncService {
 
           // For farmerLoans, keep server IDs
           if (data['farmerLoans'] != null) {
-            // // await _replaceTable(txn, 'farmer_loans', data['farmerLoans']);
-            // final cleanedLoans = transformFarmerLoans(data['farmerLoans']);
-            // await _replaceTable(txn, 'farmer_loans', cleanedLoans,);
+            // await _replaceTable(txn, 'farmer_loans', data['farmerLoans']);
+            final cleanedLoans = transformFarmerLoans(data['farmerLoans']);
+            await _replaceTable(txn, 'farmer_loans', cleanedLoans,);
           }
 
           if (data['settings'] != null) {
