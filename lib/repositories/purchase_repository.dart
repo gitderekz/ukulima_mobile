@@ -430,6 +430,8 @@ class PurchaseRepository {
               );
             }
           }
+          // 🔥 Store farmerLoanId in the sync queue data so sync service can extract it
+          purchaseData['farmerLoanId'] = farmerLoanId;
         }
 
         // 🔥 FIX: Use transaction-aware sync queue method
@@ -441,6 +443,7 @@ class PurchaseRepository {
           data: {
             ...purchaseData,
             'id': purchaseId,
+            'farmerLoanId': farmerLoanId,  // 🔥 Include this for loan deduction extraction
             'bales': bales.map((b) => {...b.toJson(), 'purchaseId': purchaseId}).toList(),
           },
         );

@@ -234,7 +234,7 @@ class _RebaleScreenState extends State<RebaleScreen>
       _showSnackBar('Rebale added');
     }
 
-    _clearManualForm();
+    _clearManualForm(coverage: 'partial');
   }
 
   void _addTrackRebale() {
@@ -297,12 +297,14 @@ class _RebaleScreenState extends State<RebaleScreen>
     _showSnackBar('Rebale removed');
   }
 
-  void _clearManualForm() {
+  void _clearManualForm({String? coverage}) {
     _manualFormKey.currentState?.reset();
     _rebaleTagController.clear();
     _massController.clear();
     setState(() {
-      _selectedCrop = null;
+      if (coverage != 'partial') {
+        _selectedCrop = null;
+      }
       _selectedGrade = null;
       _currentPrice = 0;
     });

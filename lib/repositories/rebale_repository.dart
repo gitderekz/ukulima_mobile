@@ -223,99 +223,96 @@ class RebaleRepository {
     }
   }
 
-  // Future<List<Rebale>?> createRebalesBatch(List<Rebale> rebales, List<List<int>> baleIdsList) async {
-  //   final db = await _database.database;
-  //
-  //   try {
-  //     final createdRebales = <Rebale>[];
-  //     final syncQueueItems = <Map<String, dynamic>>[];
-  //
-  //     await db.transaction((txn) async {
-  //       for (int i = 0; i < rebales.length; i++) {
-  //         final rebale = rebales[i];
-  //         final baleIds = baleIdsList[i];
-  //
-  //         final data = rebale.toJson();
-  //         data.remove('id');
-  //         data['syncStatus'] = 'pending';
-  //         data['deviceId'] = AppConfig.deviceId;
-  //         data['createdAt'] = DateTime.now().toIso8601String();
-  //         data['updatedAt'] = DateTime.now().toIso8601String();
-  //
-  //         final rebaleId = await txn.insert('rebales', data);
-  //
-  //         // Store for sync queue later
-  //         syncQueueItems.add({
-  //           'id': rebaleId,
-  //           'data': {...data, 'id': rebaleId, 'sourceBaleIds': baleIds},
-  //         });
-  //
-  //         // Create rebale object with ID
-  //         createdRebales.add(Rebale(
-  //           id: rebaleId,
-  //           rebaleTag: rebale.rebaleTag,
-  //           receiptNumber: rebale.receiptNumber,
-  //           cropId: rebale.cropId,
-  //           gradeId: rebale.gradeId,
-  //           totalMass: rebale.totalMass,
-  //           price: rebale.price,
-  //           totalAmount: rebale.totalAmount,
-  //           warehouseId: rebale.warehouseId,
-  //           buyerId: rebale.buyerId,
-  //           sourceBaleIds: rebale.sourceBaleIds,
-  //           rebaleDate: rebale.rebaleDate,
-  //           status: rebale.status,
-  //           createdAt: rebale.createdAt,
-  //           updatedAt: rebale.updatedAt,
-  //           deviceId: rebale.deviceId,
-  //         ));
-  //
-  //         // Insert associations and update bales
-  //         for (final baleId in baleIds) {
-  //           await txn.insert('rebale_bales', {
-  //             'rebaleId': rebaleId,
-  //             'baleId': baleId,
-  //             'syncStatus': 'pending',
-  //             'deviceId': AppConfig.deviceId,
-  //             'createdAt': DateTime.now().toIso8601String(),
-  //             'updatedAt': DateTime.now().toIso8601String(),
-  //           });
-  //
-  //           await txn.update(
-  //             'bales',
-  //             {'status': 'rebaled', 'syncStatus': 'pending', 'updatedAt': DateTime.now().toIso8601String()},
-  //             where: 'id = ?',
-  //             whereArgs: [baleId],
-  //           );
-  //         }
-  //       }
-  //     });
-  //
-  //     // ✅ Add to sync queue AFTER transaction
-  //     for (final item in syncQueueItems) {
-  //       await _syncQueue.addToQueue(
-  //         tableName: 'rebales',
-  //         recordId: item['id'].toString(),
-  //         operation: 'CREATE',
-  //         data: item['data'],
-  //       );
-  //     }
-  //
-  //     Logger.info('Batch rebales created: ${createdRebales.length}');
-  //     return createdRebales;
-  //   } catch (e) {
-  //     Logger.error('Create rebales batch error', e);
-  //     ErrorHandler.logError(e, null, screen: 'RebaleRepository', action: 'createRebalesBatch');
-  //     return null;
-  //   }
-  // }
-// lib/repositories/rebale_repository.dart
-// Updated batch method to accept both lists
+  Future<List<Rebale>?> createRebalesBatch1(List<Rebale> rebales, List<List<int>> baleIdsList) async {
+    final db = await _database.database;
 
-  Future<List<Rebale>?> createRebalesBatch(
-      List<Rebale> rebales,
-      List<List<int>> baleIdsList,
-      ) async {
+    try {
+      final createdRebales = <Rebale>[];
+      final syncQueueItems = <Map<String, dynamic>>[];
+
+      await db.transaction((txn) async {
+        for (int i = 0; i < rebales.length; i++) {
+          final rebale = rebales[i];
+          final baleIds = baleIdsList[i];
+
+          final data = rebale.toJson();
+          data.remove('id');
+          data['syncStatus'] = 'pending';
+          data['deviceId'] = AppConfig.deviceId;
+          data['createdAt'] = DateTime.now().toIso8601String();
+          data['updatedAt'] = DateTime.now().toIso8601String();
+
+          final rebaleId = await txn.insert('rebales', data);
+
+          // Store for sync queue later
+          syncQueueItems.add({
+            'id': rebaleId,
+            'data': {...data, 'id': rebaleId, 'sourceBaleIds': baleIds},
+          });
+
+          // Create rebale object with ID
+          createdRebales.add(Rebale(
+            id: rebaleId,
+            rebaleTag: rebale.rebaleTag,
+            receiptNumber: rebale.receiptNumber,
+            cropId: rebale.cropId,
+            gradeId: rebale.gradeId,
+            totalMass: rebale.totalMass,
+            price: rebale.price,
+            totalAmount: rebale.totalAmount,
+            warehouseId: rebale.warehouseId,
+            buyerId: rebale.buyerId,
+            sourceBaleIds: rebale.sourceBaleIds,
+            rebaleDate: rebale.rebaleDate,
+            status: rebale.status,
+            createdAt: rebale.createdAt,
+            updatedAt: rebale.updatedAt,
+            deviceId: rebale.deviceId,
+          ));
+
+          // Insert associations and update bales
+          for (final baleId in baleIds) {
+            await txn.insert('rebale_bales', {
+              'rebaleId': rebaleId,
+              'baleId': baleId,
+              'syncStatus': 'pending',
+              'deviceId': AppConfig.deviceId,
+              'createdAt': DateTime.now().toIso8601String(),
+              'updatedAt': DateTime.now().toIso8601String(),
+            });
+
+            await txn.update(
+              'bales',
+              {'status': 'rebaled', 'syncStatus': 'pending', 'updatedAt': DateTime.now().toIso8601String()},
+              where: 'id = ?',
+              whereArgs: [baleId],
+            );
+          }
+        }
+      });
+
+      // ✅ Add to sync queue AFTER transaction
+      for (final item in syncQueueItems) {
+        await _syncQueue.addToQueue(
+          tableName: 'rebales',
+          recordId: item['id'].toString(),
+          operation: 'CREATE',
+          data: item['data'],
+        );
+      }
+
+      Logger.info('Batch rebales created: ${createdRebales.length}');
+      return createdRebales;
+    } catch (e) {
+      Logger.error('Create rebales batch error', e);
+      ErrorHandler.logError(e, null, screen: 'RebaleRepository', action: 'createRebalesBatch');
+      return null;
+    }
+  }
+
+  // lib/repositories/rebale_repository.dart
+// Updated batch method to accept both lists
+  Future<List<Rebale>?> createRebalesBatch2(List<Rebale> rebales, List<List<int>> baleIdsList,) async {
     final db = await _database.database;
 
     try {
@@ -405,6 +402,232 @@ class RebaleRepository {
       return null;
     }
   }
+
+  // lib/repositories/rebale_repository.dart
+// Update the batch creation to add junction records to sync queue
+  Future<List<Rebale>?> createRebalesBatch3(List<Rebale> rebales, List<List<int>> baleIdsList,) async {
+    final db = await _database.database;
+
+    try {
+      final createdRebales = <Rebale>[];
+      final syncQueueItems = <Map<String, dynamic>>[];
+      final junctionSyncItems = <Map<String, dynamic>>[];
+
+      await db.transaction((txn) async {
+        for (int i = 0; i < rebales.length; i++) {
+          final rebale = rebales[i];
+          final baleIds = baleIdsList[i];
+
+          final data = rebale.toJson();
+          data.remove('id');
+          data['syncStatus'] = 'pending';
+          data['deviceId'] = AppConfig.deviceId;
+          data['createdAt'] = DateTime.now().toIso8601String();
+          data['updatedAt'] = DateTime.now().toIso8601String();
+
+          final rebaleId = await txn.insert('rebales', data);
+
+          // Store rebale for sync queue
+          syncQueueItems.add({
+            'id': rebaleId,
+            'data': {...data, 'id': rebaleId, 'sourceBaleIds': baleIds},
+          });
+
+          createdRebales.add(Rebale(
+            id: rebaleId,
+            rebaleTag: rebale.rebaleTag,
+            receiptNumber: rebale.receiptNumber,
+            cropId: rebale.cropId,
+            gradeId: rebale.gradeId,
+            totalMass: rebale.totalMass,
+            price: rebale.price,
+            totalAmount: rebale.totalAmount,
+            warehouseId: rebale.warehouseId,
+            buyerId: rebale.buyerId,
+            sourceBaleIds: baleIds.isNotEmpty ? baleIds.join(',') : null,
+            rebaleDate: rebale.rebaleDate,
+            status: rebale.status,
+            createdAt: rebale.createdAt,
+            updatedAt: rebale.updatedAt,
+            deviceId: rebale.deviceId,
+          ));
+
+          // Insert associations and update bales
+          for (final baleId in baleIds) {
+            await txn.insert('rebale_bales', {
+              'rebaleId': rebaleId,
+              'baleId': baleId,
+              'syncStatus': 'pending',
+              'deviceId': AppConfig.deviceId,
+              'createdAt': DateTime.now().toIso8601String(),
+              'updatedAt': DateTime.now().toIso8601String(),
+            });
+
+            // 🔥 Add junction record to sync queue items
+            junctionSyncItems.add({
+              'id': 0, // Will be generated by ID converter
+              'rebaleId': rebaleId,
+              'baleId': baleId,
+              'deviceId': AppConfig.deviceId,
+            });
+
+            await txn.update(
+              'bales',
+              {
+                'status': 'rebaled',
+                'syncStatus': 'pending',
+                'updatedAt': DateTime.now().toIso8601String(),
+              },
+              where: 'id = ?',
+              whereArgs: [baleId],
+            );
+          }
+        }
+      });
+
+      // Add rebales to sync queue
+      for (final item in syncQueueItems) {
+        await _syncQueue.addToQueue(
+          tableName: 'rebales',
+          recordId: item['id'].toString(),
+          operation: 'CREATE',
+          data: item['data'],
+        );
+      }
+
+      // 🔥 Add junction records to sync queue
+      for (final item in junctionSyncItems) {
+        await _syncQueue.addToQueue(
+          tableName: 'rebale_bales',
+          recordId: '${item['rebaleId']}-${item['baleId']}',
+          operation: 'CREATE',
+          data: item,
+        );
+      }
+
+      Logger.info('Batch created ${createdRebales.length} rebales with ${junctionSyncItems.length} bale associations');
+      return createdRebales;
+    } catch (e) {
+      Logger.error('Create rebales batch error', e);
+      ErrorHandler.logError(e, null, screen: 'RebaleRepository', action: 'createRebalesBatch');
+      return null;
+    }
+  }
+
+  // lib/repositories/rebale_repository.dart
+// Fix: Capture the actual local ID from insert
+
+  Future<List<Rebale>?> createRebalesBatch(
+      List<Rebale> rebales,
+      List<List<int>> baleIdsList,
+      ) async {
+    final db = await _database.database;
+
+    try {
+      final createdRebales = <Rebale>[];
+      final syncQueueItems = <Map<String, dynamic>>[];
+      final junctionSyncItems = <Map<String, dynamic>>[];
+
+      await db.transaction((txn) async {
+        for (int i = 0; i < rebales.length; i++) {
+          final rebale = rebales[i];
+          final baleIds = baleIdsList[i];
+
+          final data = rebale.toJson();
+          data.remove('id');
+          data['syncStatus'] = 'pending';
+          data['deviceId'] = AppConfig.deviceId;
+          data['createdAt'] = DateTime.now().toIso8601String();
+          data['updatedAt'] = DateTime.now().toIso8601String();
+
+          final rebaleId = await txn.insert('rebales', data);
+
+          syncQueueItems.add({
+            'id': rebaleId,
+            'data': {...data, 'id': rebaleId, 'sourceBaleIds': baleIds},
+          });
+
+          createdRebales.add(Rebale(
+            id: rebaleId,
+            rebaleTag: rebale.rebaleTag,
+            receiptNumber: rebale.receiptNumber,
+            cropId: rebale.cropId,
+            gradeId: rebale.gradeId,
+            totalMass: rebale.totalMass,
+            price: rebale.price,
+            totalAmount: rebale.totalAmount,
+            warehouseId: rebale.warehouseId,
+            buyerId: rebale.buyerId,
+            sourceBaleIds: baleIds.isNotEmpty ? baleIds.join(',') : null,
+            rebaleDate: rebale.rebaleDate,
+            status: rebale.status,
+            createdAt: rebale.createdAt,
+            updatedAt: rebale.updatedAt,
+            deviceId: rebale.deviceId,
+          ));
+
+          for (final baleId in baleIds) {
+            // 🔥 FIX: Capture the returned local ID from insert
+            final junctionLocalId = await txn.insert('rebale_bales', {
+              'rebaleId': rebaleId,
+              'baleId': baleId,
+              'syncStatus': 'pending',
+              'deviceId': AppConfig.deviceId,
+              'createdAt': DateTime.now().toIso8601String(),
+              'updatedAt': DateTime.now().toIso8601String(),
+            });
+
+            // 🔥 FIX: Use the actual local ID
+            junctionSyncItems.add({
+              'id': junctionLocalId,  // ✅ Actual local ID from database
+              'rebaleId': rebaleId,
+              'baleId': baleId,
+              'deviceId': AppConfig.deviceId,
+            });
+
+            await txn.update(
+              'bales',
+              {
+                'status': 'rebaled',
+                'syncStatus': 'pending',
+                'updatedAt': DateTime.now().toIso8601String(),
+              },
+              where: 'id = ?',
+              whereArgs: [baleId],
+            );
+          }
+        }
+      });
+
+      // Add rebales to sync queue
+      for (final item in syncQueueItems) {
+        await _syncQueue.addToQueue(
+          tableName: 'rebales',
+          recordId: item['id'].toString(),
+          operation: 'CREATE',
+          data: item['data'],
+        );
+      }
+
+      // 🔥 FIX: Add junction records with ACTUAL local IDs
+      for (final item in junctionSyncItems) {
+        await _syncQueue.addToQueue(
+          tableName: 'rebale_bales',
+          recordId: item['id'].toString(),  // ✅ Actual local ID
+          operation: 'CREATE',
+          data: item,
+        );
+      }
+
+      Logger.info('Batch created ${createdRebales.length} rebales with ${junctionSyncItems.length} bale associations');
+      return createdRebales;
+    } catch (e) {
+      Logger.error('Create rebales batch error', e);
+      ErrorHandler.logError(e, null, screen: 'RebaleRepository', action: 'createRebalesBatch');
+      return null;
+    }
+  }
+
   Future<List<Rebale>> getRebales({String? status}) async {
     final db = await _database.database;
 

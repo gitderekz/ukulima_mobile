@@ -240,6 +240,9 @@ class SyncQueue {
       limit: AppConstants.syncBatchSize,
     );
 
+    final allresult = await db.query('sync_queue');
+    print('SyncQueue: ${allresult}');
+
     return result.map((row) => SyncRecord(
       id: row['id'] as int,
       tableName: row['table_name'] as String,
@@ -256,8 +259,19 @@ class SyncQueue {
     final batch = db.batch();
 
     for (final record in records) {
-      batch.delete(
+      // batch.delete(
+      //   'sync_queue',
+      //   where: 'id = ?',
+      //   whereArgs: [record.id],
+      // );
+      // instead of deleting, we could also update the status to 'synced' and keep a history
+      // so below is an alternative to keep history of synced records
+      batch.update(
         'sync_queue',
+        {
+          'status': 'synced-${record.attempts}', // e.g. 'synced-0', 'synced-1', etc.
+          'updated_at': DateTime.now().toIso8601String(),
+        },
         where: 'id = ?',
         whereArgs: [record.id],
       );

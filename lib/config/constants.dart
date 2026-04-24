@@ -2,7 +2,7 @@
 class AppConstants {
   // API Constants
   static const int apiTimeout = 30000;
-  static const int maxRetries = 3;
+  static const int maxRetries = 300;
   static const int pageSize = 20;
 
   // Database Constants
