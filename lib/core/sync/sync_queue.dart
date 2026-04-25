@@ -234,9 +234,10 @@ class SyncQueue {
 
     final result = await db.query(
       'sync_queue',
-      // where: "status = 'pending' AND attempts < ?",
-      where: "status != ? AND attempts < ?",
-      whereArgs: ['pending',AppConstants.maxRetries],
+      where: "status = 'pending' AND attempts < ?",
+      // where: "status != ? AND attempts < ?",
+      // whereArgs: ['pending',AppConstants.maxRetries],
+      whereArgs: [AppConstants.maxRetries],
       orderBy: 'created_at ASC',
       limit: AppConstants.syncBatchSize,
     );

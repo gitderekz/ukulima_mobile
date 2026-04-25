@@ -657,6 +657,7 @@ class SyncService {
           }
 
           if (data['settings'] != null) {
+            print('Settings data: ${data['settings']}');
             await txn.delete('settings');
             await txn.insert('settings', {
               ...data['settings'],

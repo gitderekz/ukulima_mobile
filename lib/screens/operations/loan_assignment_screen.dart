@@ -702,6 +702,7 @@ import '../../widgets/common/animated_app_bar.dart';
 import '../../widgets/common/loading_indicator.dart';
 import '../../widgets/forms/searchable_dropdown.dart';
 import '../../widgets/forms/numeric_input.dart';
+import 'package:ukulima_mobile_v1/models/farmer.dart' show Farmer;
 
 class LoanAssignmentScreen extends StatefulWidget {
   const LoanAssignmentScreen({super.key});
@@ -1206,7 +1207,182 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
   }
 }
 
-// 🔥 FIXED: LoanReceiptSheet with proper null safety
+// // 🔥 FIXED: LoanReceiptSheet with proper null safety
+// class LoanReceiptSheet extends StatelessWidget {
+//   final Farmer farmer;
+//   final List<Map<String, dynamic>> loans;
+//   final double totalAmount;
+//
+//   const LoanReceiptSheet({
+//     super.key,
+//     required this.farmer,
+//     required this.loans,
+//     required this.totalAmount,
+//   });
+//
+//   Future<void> _printReceipt(BuildContext context) async {
+//     final printingService = PrintingService();
+//
+//     final items = loans.map((item) {
+//       final loan = item['loan'] as Loan;
+//       return {
+//         'name': loan.name,
+//         'quantity': '${item['quantity']} ${loan.unit}',
+//         'amount': item['amount'],
+//       };
+//     }).toList();
+//
+//     await printingService.printReceipt(
+//       context: context,
+//       title: 'LOAN ASSIGNMENT RECEIPT',
+//       data: {
+//         'Farmer': '${farmer.firstName} ${farmer.lastName}',
+//         'Farmer Code': farmer.code.isNotEmpty ? farmer.code : 'N/A',
+//         'Phone': farmer.phone.isNotEmpty ? farmer.phone : 'N/A',
+//       },
+//       items: items,
+//       totalAmount: totalAmount,
+//       receiptNumber: 'LOAN-${DateTime.now().millisecondsSinceEpoch}',
+//     );
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final theme = Theme.of(context);
+//
+//     return Container(
+//       height: MediaQuery.of(context).size.height * 0.7,
+//       decoration: BoxDecoration(
+//         color: theme.scaffoldBackgroundColor,
+//         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+//       ),
+//       child: Column(
+//         children: [
+//           Container(
+//             margin: const EdgeInsets.only(top: 12),
+//             width: 40,
+//             height: 4,
+//             decoration: BoxDecoration(
+//               color: Colors.grey.shade300,
+//               borderRadius: BorderRadius.circular(2),
+//             ),
+//           ),
+//           Padding(
+//             padding: const EdgeInsets.all(20),
+//             child: Column(
+//               children: [
+//                 const Icon(
+//                   Icons.check_circle,
+//                   size: 60,
+//                   color: Colors.green,
+//                 ),
+//                 const SizedBox(height: 12),
+//                 const Text(
+//                   'Loans Assigned Successfully!',
+//                   style: TextStyle(
+//                     fontSize: 20,
+//                     fontWeight: FontWeight.bold,
+//                   ),
+//                 ),
+//                 Text(
+//                   '${farmer.firstName} ${farmer.lastName}',
+//                   style: TextStyle(
+//                     color: Colors.grey.shade600,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//           Expanded(
+//             child: ListView.builder(
+//               padding: const EdgeInsets.symmetric(horizontal: 20),
+//               itemCount: loans.length,
+//               itemBuilder: (context, index) {
+//                 final item = loans[index];
+//                 final loan = item['loan'] as Loan;
+//                 final quantity = item['quantity'] as double;
+//                 final amount = item['amount'] as double;
+//
+//                 return Card(
+//                   margin: const EdgeInsets.only(bottom: 8),
+//                   shape: RoundedRectangleBorder(
+//                     borderRadius: BorderRadius.circular(12),
+//                   ),
+//                   child: ListTile(
+//                     leading: CircleAvatar(
+//                       backgroundColor: theme.colorScheme.primaryContainer,
+//                       child: Text('${index + 1}'),
+//                     ),
+//                     title: Text(loan.name),
+//                     subtitle: Text('$quantity ${loan.unit}'),
+//                     trailing: Text(
+//                       'TZS ${amount.toStringAsFixed(0)}',
+//                       style: const TextStyle(fontWeight: FontWeight.bold),
+//                     ),
+//                   ),
+//                 );
+//               },
+//             ),
+//           ),
+//           Container(
+//             padding: const EdgeInsets.all(20),
+//             decoration: BoxDecoration(
+//               color: theme.cardColor,
+//               border: Border(
+//                 top: BorderSide(color: Colors.grey.shade200),
+//               ),
+//             ),
+//             child: Row(
+//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//               children: [
+//                 const Text(
+//                   'Total Amount:',
+//                   style: TextStyle(
+//                     fontSize: 16,
+//                     fontWeight: FontWeight.bold,
+//                   ),
+//                 ),
+//                 Text(
+//                   'TZS ${totalAmount.toStringAsFixed(0)}',
+//                   style: TextStyle(
+//                     fontSize: 20,
+//                     fontWeight: FontWeight.bold,
+//                     color: theme.colorScheme.primary,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//           Padding(
+//             padding: const EdgeInsets.all(20),
+//             child: Row(
+//               children: [
+//                 Expanded(
+//                   child: OutlinedButton.icon(
+//                     onPressed: () => Navigator.pop(context),
+//                     icon: const Icon(Icons.close),
+//                     label: const Text('Close'),
+//                   ),
+//                 ),
+//                 const SizedBox(width: 12),
+//                 Expanded(
+//                   child: ElevatedButton.icon(
+//                     onPressed: () => _printReceipt(context),
+//                     icon: const Icon(Icons.print),
+//                     label: const Text('Print'),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+// lib/screens/operations/loan_assignment_screen.dart
+// Replace the LoanReceiptSheet class with this updated version
+
 class LoanReceiptSheet extends StatelessWidget {
   final Farmer farmer;
   final List<Map<String, dynamic>> loans;
@@ -1219,29 +1395,64 @@ class LoanReceiptSheet extends StatelessWidget {
     required this.totalAmount,
   });
 
-  Future<void> _printReceipt(BuildContext context) async {
+  // 🔥 FIXED: Use printA4Receipt instead of printReceipt
+  Future<void> _printA4Receipt(BuildContext context) async {
     final printingService = PrintingService();
+    final authProvider = context.read<AuthProvider>();
+    final user = authProvider.currentUser;
+    final now = DateTime.now();
 
-    final items = loans.map((item) {
+    // Prepare header info
+    final headerInfo = {
+      'Farmer': '${farmer.firstName} ${farmer.lastName}',
+      'Farmer Code': farmer.code.isNotEmpty ? farmer.code : 'N/A',
+      'Phone': farmer.phone.isNotEmpty ? farmer.phone : 'N/A',
+      'Officer': '${user?.firstName ?? ''} ${user?.lastName ?? ''}',
+      'Officer Code': user?.code ?? 'N/A',
+      'Date': '${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute.toString().padLeft(2, '0')}',
+    };
+
+    // Prepare table headers
+    final tableHeaders = ['SN', 'Loan Item', 'Unit', 'Quantity', 'Unit Price', 'Total'];
+
+    // Prepare table rows
+    final tableRows = <List<String>>[];
+    for (var i = 0; i < loans.length; i++) {
+      final item = loans[i];
       final loan = item['loan'] as Loan;
-      return {
-        'name': loan.name,
-        'quantity': '${item['quantity']} ${loan.unit}',
-        'amount': item['amount'],
-      };
-    }).toList();
+      final quantity = item['quantity'] as double;
+      final amount = item['amount'] as double;
 
-    await printingService.printReceipt(
-      context: context,
+      tableRows.add([
+        '${i + 1}',
+        loan.name,
+        loan.unit,
+        quantity.toStringAsFixed(0),
+        'TZS ${loan.price.toStringAsFixed(0)}',
+        'TZS ${amount.toStringAsFixed(0)}',
+      ]);
+    }
+
+    // Prepare totals
+    final totalsLabels = [
+      'Total Loans: ${loans.length}',
+      'Total Items: ${loans.fold(0.0, (sum, item) => sum + (item['quantity'] as double)).toStringAsFixed(0)} ${loans.isNotEmpty ? (loans.first['loan'] as Loan).unit : ''}',
+    ];
+    final totalsValues = [
+      '',
+      'TZS ${totalAmount.toStringAsFixed(0)}',
+    ];
+
+    // Print using the correct A4 method
+    await printingService.printA4Receipt(
       title: 'LOAN ASSIGNMENT RECEIPT',
-      data: {
-        'Farmer': '${farmer.firstName} ${farmer.lastName}',
-        'Farmer Code': farmer.code.isNotEmpty ? farmer.code : 'N/A',
-        'Phone': farmer.phone.isNotEmpty ? farmer.phone : 'N/A',
-      },
-      items: items,
-      totalAmount: totalAmount,
-      receiptNumber: 'LOAN-${DateTime.now().millisecondsSinceEpoch}',
+      receiptNumber: 'LOAN-${now.millisecondsSinceEpoch}',
+      date: now,
+      headerInfo: [headerInfo],
+      tableHeaders: tableHeaders,
+      tableRows: tableRows,
+      totalsLabels: totalsLabels,
+      totalsValues: totalsValues,
     );
   }
 
@@ -1250,13 +1461,14 @@ class LoanReceiptSheet extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.7,
+      height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         children: [
+          // Handle
           Container(
             margin: const EdgeInsets.only(top: 12),
             width: 40,
@@ -1266,14 +1478,24 @@ class LoanReceiptSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
+
+          // Header
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                const Icon(
-                  Icons.check_circle,
-                  size: 60,
-                  color: Colors.green,
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check_circle,
+                    size: 40,
+                    color: Colors.orange.shade700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 const Text(
@@ -1285,13 +1507,33 @@ class LoanReceiptSheet extends StatelessWidget {
                 ),
                 Text(
                   '${farmer.firstName} ${farmer.lastName}',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600),
                 ),
               ],
             ),
           ),
+
+          // Farmer Info Summary
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceVariant,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildInfoChip('Farmer Code', farmer.code.isNotEmpty ? farmer.code : 'N/A', theme),
+                _buildInfoChip('Phone', farmer.phone.isNotEmpty ? farmer.phone : 'N/A', theme),
+                _buildInfoChip('Loans', '${loans.length}', theme),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Loan Items List
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1308,74 +1550,152 @@ class LoanReceiptSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: theme.colorScheme.primaryContainer,
-                      child: Text('${index + 1}'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    leading: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${index + 1}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ),
                     ),
-                    title: Text(loan.name),
-                    subtitle: Text('$quantity ${loan.unit}'),
+                    title: Text(
+                      loan.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Row(
+                      children: [
+                        Text(
+                          '${quantity.toStringAsFixed(0)} ${loan.unit}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '@ TZS ${loan.price.toStringAsFixed(0)}/${loan.unit}',
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                        ),
+                      ],
+                    ),
                     trailing: Text(
                       'TZS ${amount.toStringAsFixed(0)}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
                   ),
                 );
               },
             ),
           ),
+
+          // Totals Section
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: theme.cardColor,
-              border: Border(
-                top: BorderSide(color: Colors.grey.shade200),
-              ),
+              border: Border(top: BorderSide(color: Colors.grey.shade200)),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
               children: [
-                const Text(
-                  'Total Amount:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Total Quantity:',
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
+                    Text(
+                      '${loans.fold(0.0, (sum, item) => sum + (item['quantity'] as double)).toStringAsFixed(0)} items',
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                  ],
                 ),
-                Text(
-                  'TZS ${totalAmount.toStringAsFixed(0)}',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total Loan Amount:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'TZS ${totalAmount.toStringAsFixed(0)}',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                    label: const Text('Close'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _printReceipt(context),
-                    icon: const Icon(Icons.print),
-                    label: const Text('Print'),
-                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                        label: const Text('Close'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _printA4Receipt(context),
+                        icon: const Icon(Icons.print),
+                        label: const Text('Print Receipt'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          backgroundColor: theme.colorScheme.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildInfoChip(String label, String value, ThemeData theme) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ],
     );
   }
 }

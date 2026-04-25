@@ -1,17 +1,166 @@
-lib/screens/master_data/farmer_loans_screen.dart
-lib/screens/master_data/farmers_screen.dart
-lib/screens/master_data/user_profile_screen.dart
-lib/screens/operations/loan_assignment_screen.dart
+IMPLEMENT THE FOLLOWING FEATURES TO THE APP TO ENHANCE THE USER EXPERIENCE AND FUNCTIONALITY OF THE APP:
+1. Receipt screen(I like the UI so lets make additional details)
+- Rebale receipts should be grouped by receipt number and show the total amount on the receipt list screen
+*For all receipts[purchase,rebales,transports,loans]*
+- When receipt-preview is opened it should reveal/show the details for all items related to that receipt number either[bales,rebales,transportrebales,loans]
+- Then at the end it should show totals
+- Implement functionality to print the receipt
+- Lastly the printout should be in nice tabular format
 
-lib/screens/operations/rebale_screen.dart
-lib/screens/operations/transport_screen.dart
-lib/screens/reports/receipts_screen.dart
-lib/screens/reports/reports_screen.dart
+2. Buying screen(I like the UI so lets make additional details)
+- When the fields [farmer,crop,grade] are clicked they should show a dropdown list of the available options to select from before the user start typing so that it gives the user an idea of what options are available and user can type to filter the options in the dropdown list as they type to make it easier to find the option they are looking for
+- The [farmer,bale tag,crop,grade, mass] field should clear if clicked so as to allow the user to enter new data without having to delete the old data manually
+- When add bale is clicked it should check if there is already a bale with the same bale tag(in the queue and in local database) and if there is it should show an error message and not allow the user to add the bale
+- When add bale is clicked it should also check if the mass entered is a valid number and greater than 0 and if it is not it should show an error message and not allow the user to add the bale in fact the keyboard should be numbers only and the user should not be able to enter any other characters except numbers and a decimal point
+- When add bale is clicked it should also check if the farmer,crop and grade entered are valid from the list provided and if it is not it should show an error message and not allow the user to add the bale
+*Important featured*
+- Implement edit and delete functionality for the bales in the queue so that if the user makes a mistake they can easily correct it without having to clear the entire queue and start over again
+*Loan deduction section*
+- Since the farmer can have multiple loans the loan deduction should not be done only on the first loan but it if the deduction amount is greater than the first loan then it should move to the next loan and so on until the deduction amount is fully deducted or there are no more loans left to deduct from
+- Make sure the updates are done in the local database and not just in the UI so that when the user goes to the loan screen they can see the updated loan amounts after deductions
+*Finishing*
+When user click complete purchase the receipt preview should show the details for all the bales that were added to the purchase and loan deduction details if any, then the user should be able to print the receipt with all the details in a nice tabular format and the receipt should also show the totals for the purchase and the loan details too like[loan before,loan paid, loan remain, e.t.c].
 
-lib/widgets/forms/barcode_scanner.dart
-lib/widgets/forms/numeric_input.dart
-lib/app.dart
 
+3. Rebale screen(I like the UI so lets make additional details)
+- When the fields [crop,grade,source bale] are clicked they should show a dropdown list of the available options to select from before the user start typing so that it gives the user an idea of what options are available and user can type to filter the options in the dropdown list as they type to make it easier to find the option they are looking for
+- The [bale tag,crop,grade, mass,] field should clear if clicked so as to allow the user to enter new data without having to delete the old data manually
+- When add rebale is clicked it should check if there is already a rebale with the same rebale tag(in the queue and in local database) and if there is it should show an error message and not allow the user to add the rebale
+- When add rebale is clicked it should also check if the mass entered is a valid number and greater than 0 and if it is not it should show an error message and not allow the user to add the bale in fact the keyboard should be numbers only and the user should not be able to enter any other characters except numbers and a decimal point
+- When add rebale is clicked it should also check if the [crop, grade,] entered are valid from the list provided and if it is not it should show an error message and not allow the user to add the rebale
+- When add rebale is clicked it should also check if the [source-bale(Optionally and only if it was used)] entered are valid from the list provided and if it is not it should show an error message and not allow the user to add the rebale
+*Important featured*
+- Implement edit and delete functionality for the rebales in the queue so that if the user makes a mistake they can easily correct it without having to clear the entire queue and start over again
+- When a source bale is selected for a rebale it should be deducted from the search list results to avoid duplications and confusion for the user and if the source bale is deselected it should be added back to the search list results so that it can be selected again if needed
+- Only bales that have not being rebaled should be available for selection in the search results to avoid confusion and duplication of selection and to ensure that the user is only selecting bales that are eligible for rebaling and if a bale has already been rebaled it should not be available for selection in either option to prevent the user from accidentally selecting a bale that has already been rebaled and causing issues with the rebaling process.
+*Finishing*
+- When user click on complete rebaling the rebale receipt preview should show the details for all the rebales that were added to the rebale and then the user should be able to print the receipt with all the details in a nice tabular format and the receipt should also show the totals for the rebale.
 
-------------------------------------------------------
-lib/repositories/grade_repository.dart
+4. Transport screen(I like the UI so lets make additional details)
+- When the fields [origin-location, destination-location, search rebale] are clicked they should show a dropdown list of the available options to select from before the user start typing so that it gives the user an idea of what options are available and user can type to filter the options in the dropdown list as they type to make it easier to find the option they are looking for
+- The [origin-location, destination-location] field should clear if clicked so as to allow the user to enter new data without having to delete the old data manually
+- On the 'search rebale by tag' field user should be able to select multiple rebales from the search results to be added to the queue without closing the field everytime the item is selected, the selected rebales should be removed from the search results
+- There should be alternative to search rebales by implementing list of rebales with checkboxes to select the rebales and add them to the queue to be transported instead of searching for them one by one using the search rebale field, so the user should be able to toggle between the two seamlessly without affecting the already selected rebales in the queue to be transported whether they were selected from the search rebale field or from the list of rebales with checkboxes, the user should be able to select rebales from both options and they should all be added to the queue to be transported without any issues and if a rebale is selected from one option it should be removed from the other option to avoid confusion and duplication of selection
+- This list of rebales should also have a search functionality to filter the rebales in the list based on the search query entered by the user so that it makes it easier for the user to find the rebales they are looking for and select them for transportation without having to scroll through a long list of rebales, the search functionality should be case insensitive and should match any part of the rebale tag or any other relevant information related to the rebale to ensure that the user can find the rebales they are looking for even if they do not remember the exact tag or details of the rebale.
+*Important featured*
+- Implement only remove functionality for the rebales in the transport queue so that if the user changes their mind about transporting a particular rebale they can easily remove it from the queue without having to clear the entire queue and start over again
+- When a rebale is selected for transport it should be deducted from the search list results to avoid duplications and confusion for the user and if the rebale is deselected it should be added back to the search list results so that it can be selected again if needed
+- Only rebales that have not being transported should be available for selection in the search results and in the list of rebales with checkboxes to avoid confusion and duplication of selection and to ensure that the user is only selecting rebales that are eligible for transportation and if a rebale has already been transported it should not be available for selection in either option to prevent the user from accidentally selecting a rebale that has already been transported and causing issues with the transport process.
+*Finishing*
+- When user click on complete transport the transport receipt preview should show the details for all the rebales that were added to the transport and then the user should be able to print the receipt with all the details in a nice tabular format and the receipt should also show the totals for the transport.
+
+NOTE: The above details are just suggestions to enhance the user experience and functionality of the application, they are not mandatory and can be implemented based on the priorities and resources available.
+- Below is the attached SVG image example of how the printout A4 receipt should look like. Keep coloring, tableS, and summary for totals right where they are in the image to make it look nice and professional. The receipt should also include the company logo at the top left and the receipt number, date, and time of the transaction for record-keeping purposes. The item details should be displayed in a clear and organized manner with columns for item description, quantity, unit price, and total price. The totals section should include a breakdown of the subtotal, taxes, discounts (if any), and the final total amount to be paid. The receipt should also have a footer with contact information for the company and a thank you message for the customer. Overall, the design of the receipt should be visually appealing and easy to read while providing all the necessary information for both the customer and the company records.
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="595pt" height="842pt" viewBox="0 0 595 842" style="background-color:#ffffff;">
+  <defs>
+    <!-- A4 dimensions: 595 x 842 points -->
+  </defs>
+
+  <!-- Page Background -->
+  <rect width="595" height="842" fill="#ffffff"/>
+
+  <!-- GREEN HEADER BANNER -->
+  <rect x="40" y="30" width="515" height="75" fill="#3d8b3d" stroke="none"/>
+
+  <!-- Header Text -->
+  <text x="297.5" y="65" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#ffffff">UKULIMA</text>
+  <text x="297.5" y="90" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" fill="#ffffff">TRANSPORT RECEIPT</text>
+
+  <!-- INFO SECTION - Left aligned labels and values -->
+  <text x="40" y="125" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Date:</text>
+  <text x="130" y="125" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">16/04/2026 13:34</text>
+
+  <text x="40" y="148" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Driver:</text>
+  <text x="130" y="148" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">DEREVA</text>
+
+  <text x="40" y="171" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Phone:</text>
+  <text x="130" y="171" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">08765785</text>
+
+  <text x="40" y="194" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Truck Plate 1:</text>
+  <text x="130" y="194" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">TD4567</text>
+
+  <text x="40" y="217" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Truck Plate 2:</text>
+  <text x="130" y="217" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">RE3456</text>
+
+  <!-- TABLE SECTION -->
+  <!-- Table Header Background -->
+  <rect x="40" y="250" width="515" height="28" fill="#e8e8e8" stroke="#999999" stroke-width="1"/>
+
+  <!-- Table Header Text -->
+  <text x="48" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">SN</text>
+  <text x="85" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Rebale Tag</text>
+  <text x="170" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Crop</text>
+  <text x="260" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Grade</text>
+  <text x="350" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Mass (kg)</text>
+  <text x="430" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Price</text>
+  <text x="500" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Total</text>
+
+  <!-- Table Rows -->
+  <!-- Row 1 -->
+  <rect x="40" y="278" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+  <text x="48" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">1</text>
+  <text x="85" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0001</text>
+  <text x="170" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+  <text x="260" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade A</text>
+  <text x="350" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">10.00</text>
+  <text x="430" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$15.50</text>
+  <text x="500" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$155.00</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="304" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+  <text x="48" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">2</text>
+  <text x="85" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0003</text>
+  <text x="170" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+  <text x="260" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade C</text>
+  <text x="350" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">20.00</text>
+  <text x="430" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$9.50</text>
+  <text x="500" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$190.00</text>
+
+  <!-- Row 3 -->
+  <rect x="40" y="330" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+  <text x="48" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">3</text>
+  <text x="85" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0005</text>
+  <text x="170" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+  <text x="260" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade B</text>
+  <text x="350" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">14.00</text>
+  <text x="430" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$12.00</text>
+  <text x="500" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$168.00</text>
+
+  <!-- Row 4 -->
+  <rect x="40" y="356" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+  <text x="48" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">4</text>
+  <text x="85" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0007</text>
+  <text x="170" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+  <text x="260" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade B</text>
+  <text x="350" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">22.00</text>
+  <text x="430" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$12.00</text>
+  <text x="500" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$264.00</text>
+
+  <!-- TOTALS ROW -->
+  <rect x="40" y="382" width="515" height="26" fill="#e8e8e8" stroke="#999999" stroke-width="1"/>
+  <text x="260" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">TOTALS</text>
+  <text x="350" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">66.00</text>
+  <text x="500" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">$777.00</text>
+
+  <!-- Table Bottom Border -->
+  <line x1="40" y1="408" x2="555" y2="408" stroke="#999999" stroke-width="1"/>
+
+  <!-- Vertical Grid Lines for Table -->
+  <line x1="70" y1="250" x2="70" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+  <line x1="140" y1="250" x2="140" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+  <line x1="230" y1="250" x2="230" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+  <line x1="320" y1="250" x2="320" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+  <line x1="410" y1="250" x2="410" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+  <line x1="480" y1="250" x2="480" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+
+  <!-- SUMMARY BOX - Right aligned, gray background -->
+  <rect x="350" y="430" width="205" height="85" fill="#f0f0f0" stroke="#cccccc" stroke-width="1"/>
+
+  <text x="535" y="455" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" fill="#000000">Total Rebales: 4</text>
+  <text x="535" y="475" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" fill="#000000">Total Mass: 66.00 kg</text>
+  <text x="535" y="500" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="end" fill="#000000">Grand Total: $777.00</text>
+
+</svg>
+
+*BELOW ARE THE CURRENT SOURCE CODES*

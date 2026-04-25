@@ -576,7 +576,7 @@ class TransportRepository {
     return null;
   }
 
-  Future<List<Rebale>> getTransportRebales(int transportId) async {
+  Future<List<Rebale>> getTransportRebales1(int transportId) async {
     final db = await _database.database;
 
     final result = await db.rawQuery('''
@@ -586,6 +586,22 @@ class TransportRepository {
     ''', [transportId]);
 
     return result.map((json) => Rebale.fromJson(json)).toList();
+  }
+
+  Future<List<Rebale>> getTransportRebales(int transportId) async {
+    final db = await _database.database;
+
+    final result = await db.rawQuery('''
+    SELECT r.* FROM rebales r
+    INNER JOIN transport_rebales tr ON r.id = tr.rebaleId
+    WHERE tr.transportId = ?
+  ''', [transportId]);
+
+    final rebales = <Rebale>[];
+    for (final json in result) {
+      rebales.add(Rebale.fromJson(json));
+    }
+    return rebales;
   }
 
   Future<bool> updateTransportStatus(int id, String status, {DateTime? arrivalDate}) async {

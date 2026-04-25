@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="595pt" height="842pt" viewBox="0 0 595 842" style="background-color:#ffffff;">
+    <defs>
+        <!-- A4 dimensions: 595 x 842 points -->
+    </defs>
+
+    <!-- Page Background -->
+    <rect width="595" height="842" fill="#ffffff"/>
+
+    <!-- GREEN HEADER BANNER -->
+    <rect x="40" y="30" width="515" height="75" fill="#3d8b3d" stroke="none"/>
+
+    <!-- Header Text -->
+    <text x="297.5" y="65" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#ffffff">UKULIMA</text>
+    <text x="297.5" y="90" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" fill="#ffffff">TRANSPORT RECEIPT</text>
+
+    <!-- INFO SECTION - Left aligned labels and values -->
+    <text x="40" y="125" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Date:</text>
+    <text x="130" y="125" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">16/04/2026 13:34</text>
+
+    <text x="40" y="148" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Driver:</text>
+    <text x="130" y="148" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">DEREVA</text>
+
+    <text x="40" y="171" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Phone:</text>
+    <text x="130" y="171" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">08765785</text>
+
+    <text x="40" y="194" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Truck Plate 1:</text>
+    <text x="130" y="194" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">TD4567</text>
+
+    <text x="40" y="217" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000000">Truck Plate 2:</text>
+    <text x="130" y="217" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">RE3456</text>
+
+    <!-- TABLE SECTION -->
+    <!-- Table Header Background -->
+    <rect x="40" y="250" width="515" height="28" fill="#e8e8e8" stroke="#999999" stroke-width="1"/>
+
+    <!-- Table Header Text -->
+    <text x="48" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">SN</text>
+    <text x="85" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Rebale Tag</text>
+    <text x="170" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Crop</text>
+    <text x="260" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Grade</text>
+    <text x="350" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Mass (kg)</text>
+    <text x="430" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Price</text>
+    <text x="500" y="269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">Total</text>
+
+    <!-- Table Rows -->
+    <!-- Row 1 -->
+    <rect x="40" y="278" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+    <text x="48" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">1</text>
+    <text x="85" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0001</text>
+    <text x="170" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+    <text x="260" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade A</text>
+    <text x="350" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">10.00</text>
+    <text x="430" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$15.50</text>
+    <text x="500" y="295" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$155.00</text>
+
+    <!-- Row 2 -->
+    <rect x="40" y="304" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+    <text x="48" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">2</text>
+    <text x="85" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0003</text>
+    <text x="170" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+    <text x="260" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade C</text>
+    <text x="350" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">20.00</text>
+    <text x="430" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$9.50</text>
+    <text x="500" y="321" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$190.00</text>
+
+    <!-- Row 3 -->
+    <rect x="40" y="330" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+    <text x="48" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">3</text>
+    <text x="85" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0005</text>
+    <text x="170" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+    <text x="260" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade B</text>
+    <text x="350" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">14.00</text>
+    <text x="430" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$12.00</text>
+    <text x="500" y="347" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$168.00</text>
+
+    <!-- Row 4 -->
+    <rect x="40" y="356" width="515" height="26" fill="#ffffff" stroke="#cccccc" stroke-width="0.5"/>
+    <text x="48" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">4</text>
+    <text x="85" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">0007</text>
+    <text x="170" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Tobacco</text>
+    <text x="260" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">Grade B</text>
+    <text x="350" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">22.00</text>
+    <text x="430" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$12.00</text>
+    <text x="500" y="373" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#000000">$264.00</text>
+
+    <!-- TOTALS ROW -->
+    <rect x="40" y="382" width="515" height="26" fill="#e8e8e8" stroke="#999999" stroke-width="1"/>
+    <text x="260" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">TOTALS</text>
+    <text x="350" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">66.00</text>
+    <text x="500" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#000000">$777.00</text>
+
+    <!-- Table Bottom Border -->
+    <line x1="40" y1="408" x2="555" y2="408" stroke="#999999" stroke-width="1"/>
+
+    <!-- Vertical Grid Lines for Table -->
+    <line x1="70" y1="250" x2="70" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+    <line x1="140" y1="250" x2="140" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+    <line x1="230" y1="250" x2="230" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+    <line x1="320" y1="250" x2="320" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+    <line x1="410" y1="250" x2="410" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+    <line x1="480" y1="250" x2="480" y2="408" stroke="#cccccc" stroke-width="0.5"/>
+
+    <!-- SUMMARY BOX - Right aligned, gray background -->
+    <rect x="350" y="430" width="205" height="85" fill="#f0f0f0" stroke="#cccccc" stroke-width="1"/>
+
+    <text x="535" y="455" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" fill="#000000">Total Rebales: 4</text>
+    <text x="535" y="475" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" fill="#000000">Total Mass: 66.00 kg</text>
+    <text x="535" y="500" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="end" fill="#000000">Grand Total: $777.00</text>
+
+</svg>

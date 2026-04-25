@@ -1,0 +1,105 @@
+<svg width="794" height="1123" viewBox="0 0 794 1123" xmlns="http://www.w3.org/2000/svg">
+    <style>
+        .title { font: bold 36px Arial, sans-serif; fill: #ffffff; }
+        .subtitle { font: 20px Arial, sans-serif; fill: #ffffff; letter-spacing: 1px; }
+        .label { font: bold 16px Arial, sans-serif; fill: #000; }
+        .value { font: 16px Arial, sans-serif; fill: #000; }
+        .table-header { font: bold 14px Arial, sans-serif; fill: #000; }
+        .table-cell { font: 14px Arial, sans-serif; fill: #000; }
+        .summary { font: 16px Arial, sans-serif; fill: #000; }
+        .grand { font: bold 20px Arial, sans-serif; fill: #000; }
+    </style>
+
+    <!-- Background -->
+    <rect x="0" y="0" width="794" height="1123" fill="#f2f2f2"/>
+
+    <!-- Header -->
+    <rect x="40" y="40" width="714" height="100" fill="#3c8d3f"/>
+    <text x="397" y="85" text-anchor="middle" class="title">UKULIMA</text>
+    <text x="397" y="115" text-anchor="middle" class="subtitle">TRANSPORT RECEIPT</text>
+
+    <!-- Info Section -->
+    <g transform="translate(40,180)">
+        <text class="label" x="0" y="0">Date:</text>
+        <text class="value" x="150" y="0">16/04/2026 13:34</text>
+
+        <text class="label" x="0" y="30">Driver:</text>
+        <text class="value" x="150" y="30">DEREVA</text>
+
+        <text class="label" x="0" y="60">Phone:</text>
+        <text class="value" x="150" y="60">08765785</text>
+
+        <text class="label" x="0" y="90">Truck Plate 1:</text>
+        <text class="value" x="150" y="90">TD4567</text>
+
+        <text class="label" x="0" y="120">Truck Plate 2:</text>
+        <text class="value" x="150" y="120">RE3456</text>
+    </g>
+
+    <!-- Table -->
+    <g transform="translate(40,340)">
+        <!-- Header -->
+        <rect x="0" y="0" width="714" height="30" fill="#d9d9d9" stroke="#999"/>
+        <text x="10" y="20" class="table-header">SN</text>
+        <text x="50" y="20" class="table-header">Rebale Tag</text>
+        <text x="180" y="20" class="table-header">Crop</text>
+        <text x="280" y="20" class="table-header">Grade</text>
+        <text x="380" y="20" class="table-header">Mass (kg)</text>
+        <text x="490" y="20" class="table-header">Price</text>
+        <text x="600" y="20" class="table-header">Total</text>
+
+        <!-- Row 1 -->
+        <rect x="0" y="30" width="714" height="30" fill="#ffffff" stroke="#ccc"/>
+        <text x="10" y="50" class="table-cell">1</text>
+        <text x="50" y="50" class="table-cell">0001</text>
+        <text x="180" y="50" class="table-cell">Tobacco</text>
+        <text x="280" y="50" class="table-cell">Grade A</text>
+        <text x="380" y="50" class="table-cell">10.00</text>
+        <text x="490" y="50" class="table-cell">$15.50</text>
+        <text x="600" y="50" class="table-cell">$155.00</text>
+
+        <!-- Row 2 -->
+        <rect x="0" y="60" width="714" height="30" fill="#ffffff" stroke="#ccc"/>
+        <text x="10" y="80" class="table-cell">2</text>
+        <text x="50" y="80" class="table-cell">0003</text>
+        <text x="180" y="80" class="table-cell">Tobacco</text>
+        <text x="280" y="80" class="table-cell">Grade C</text>
+        <text x="380" y="80" class="table-cell">20.00</text>
+        <text x="490" y="80" class="table-cell">$9.50</text>
+        <text x="600" y="80" class="table-cell">$190.00</text>
+
+        <!-- Row 3 -->
+        <rect x="0" y="90" width="714" height="30" fill="#ffffff" stroke="#ccc"/>
+        <text x="10" y="110" class="table-cell">3</text>
+        <text x="50" y="110" class="table-cell">0005</text>
+        <text x="180" y="110" class="table-cell">Tobacco</text>
+        <text x="280" y="110" class="table-cell">Grade B</text>
+        <text x="380" y="110" class="table-cell">14.00</text>
+        <text x="490" y="110" class="table-cell">$12.00</text>
+        <text x="600" y="110" class="table-cell">$168.00</text>
+
+        <!-- Row 4 -->
+        <rect x="0" y="120" width="714" height="30" fill="#ffffff" stroke="#ccc"/>
+        <text x="10" y="140" class="table-cell">4</text>
+        <text x="50" y="140" class="table-cell">0007</text>
+        <text x="180" y="140" class="table-cell">Tobacco</text>
+        <text x="280" y="140" class="table-cell">Grade B</text>
+        <text x="380" y="140" class="table-cell">22.00</text>
+        <text x="490" y="140" class="table-cell">$12.00</text>
+        <text x="600" y="140" class="table-cell">$264.00</text>
+
+        <!-- Totals Row -->
+        <rect x="0" y="150" width="714" height="30" fill="#eeeeee" stroke="#999"/>
+        <text x="50" y="170" class="table-header">TOTAL</text>
+        <text x="380" y="170" class="table-header">66.00</text>
+        <text x="600" y="170" class="table-header">$777.00</text>
+    </g>
+
+    <!-- Summary Box -->
+    <g transform="translate(460,580)">
+        <rect x="0" y="0" width="294" height="120" fill="#e6e6e6" stroke="#999"/>
+        <text x="280" y="30" text-anchor="end" class="summary">Total Rebales: 4</text>
+        <text x="280" y="60" text-anchor="end" class="summary">Total Mass: 66.00 kg</text>
+        <text x="280" y="95" text-anchor="end" class="grand">Grand Total: $777.00</text>
+    </g>
+</svg>
