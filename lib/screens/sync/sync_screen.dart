@@ -632,6 +632,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ukulima_mobile_v1/core/database/app_database.dart';
 import '../../providers/sync_provider.dart';
 import '../../core/sync/sync_service.dart';
 import '../../core/sync/sync_queue.dart';
@@ -681,7 +683,7 @@ class _SyncScreenState extends State<SyncScreen>
     );
   }
 
-  Future<void> _performSync() async {
+  Future<void> _performSync1() async {
     setState(() {
       _currentStatus = SyncStatus.syncing;
       _statusMessage = 'Checking pending records...';
@@ -738,6 +740,116 @@ class _SyncScreenState extends State<SyncScreen>
         _statusMessage = 'Sync failed: ${e.toString()}';
         _progress = 0;
       });
+    }
+  }
+
+  // lib/screens/sync/sync_screen.dart
+// Updated _performSync method with settings sync
+
+  Future<void> _performSync() async {
+    setState(() {
+      _currentStatus = SyncStatus.syncing;
+      _statusMessage = 'Checking pending records...';
+      _progress = 0.1;
+    });
+
+    try {
+      // 🔥 STEP 1: UPLOAD FIRST - Prevent data loss!
+      setState(() {
+        _progress = 0.2;
+        _statusMessage = 'Uploading pending records...';
+      });
+
+      final uploadResult = await _syncService.uploadPendingRecords();
+      print('uploadResult: ${uploadResult.success}, ${uploadResult.error}, ${uploadResult.data}');
+      if (!uploadResult.success) {
+        _showSnackBar('Upload completed with issues: ${uploadResult.error}', isError: true);
+      }
+
+      setState(() {
+        _progress = 0.5;
+        _statusMessage = 'Downloading reference data...';
+      });
+
+      // 🔥 STEP 2: DOWNLOAD REFERENCE DATA
+      final downloadResult = await _syncService.downloadReferenceData();
+
+      if (!downloadResult.success) {
+        throw Exception(downloadResult.error);
+      }
+
+      // 🔥 STEP 3: SYNC DEDUCTION PERCENTAGE TO SHARED PREFERENCES
+      await _syncDeductionSettings();
+
+      setState(() {
+        _progress = 1.0;
+        _currentStatus = SyncStatus.completed;
+        _statusMessage = 'Sync completed successfully';
+        _lastSyncSummary = SyncSummary(
+          timestamp: DateTime.now(),
+          recordsSynced: uploadResult.data?['total']?.toInt() ?? 0,
+        );
+      });
+
+      // Update provider
+      if (mounted) {
+        context.read<SyncProvider>().updateLastSync();
+        await context.read<SyncProvider>().refreshPendingCounts();
+      }
+
+      // Refresh the pending counts display
+      setState(() {});
+
+    } catch (e) {
+      setState(() {
+        _currentStatus = SyncStatus.error;
+        _statusMessage = 'Sync failed: ${e.toString()}';
+        _progress = 0;
+      });
+    }
+  }
+
+// 🔥 NEW METHOD: Sync deduction percentage from local settings table to SharedPreferences
+  Future<void> _syncDeductionSettings() async {
+    try {
+      AppDatabase appDatabase = AppDatabase();
+      final db = await appDatabase.database;
+      final result = await db.query('settings', limit: 1);
+
+      if (result.isNotEmpty) {
+        final settings = result.first;
+        final percentage = settings['deductionPercentage'];
+
+        if (percentage != null) {
+          // Convert to double
+          final deductionValue = (percentage is num)
+              ? percentage.toDouble()
+              : double.tryParse(percentage.toString()) ?? 30.0;
+
+          // Save to SharedPreferences for quick access
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setDouble('deduction_percentage', deductionValue);
+
+          print('✅ Deduction percentage synced: $deductionValue%');
+        } else {
+          // Default fallback
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setDouble('deduction_percentage', 30.0);
+          print('⚠️ Deduction percentage not found, using default: 30%');
+        }
+      } else {
+        // No settings found, use default
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setDouble('deduction_percentage', 30.0);
+        print('⚠️ No settings table data, using default deduction: 30%');
+      }
+    } catch (e) {
+      print('❌ Failed to sync deduction settings: $e');
+      // Still set a default
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setDouble('deduction_percentage', 30.0);
+      } catch (_) {}
     }
   }
 

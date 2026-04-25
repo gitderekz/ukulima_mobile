@@ -3825,7 +3825,7 @@ class _BuyingScreenState extends State<BuyingScreen>
     }
   }
 
-  Future<void> _loadDeductionSettings() async {
+  Future<void> _loadDeductionSettings1() async {
     try {
       // 🔥 Load from Settings table in local database
       final db = await AppDatabase().database;
@@ -3848,6 +3848,51 @@ class _BuyingScreenState extends State<BuyingScreen>
     } catch (e) {
       ErrorHandler.logError(e, null, screen: 'BuyingScreen', action: 'loadDeductionSettings');
       setState(() => _deductionPercentage = 30.0); // Default fallback
+    }
+  }
+
+  // Updated _loadDeductionSettings - checks SharedPreferences first, then falls back to database
+  Future<void> _loadDeductionSettings() async {
+    try {
+      // 🔥 FIRST: Try SharedPreferences (synced from sync screen)
+      final prefs = await SharedPreferences.getInstance();
+      final prefsPercentage = prefs.getDouble('deduction_percentage');
+
+      if (prefsPercentage != null) {
+        setState(() => _deductionPercentage = prefsPercentage);
+        print('📊 Loaded deduction from SharedPreferences: $prefsPercentage%');
+        return;
+      }
+
+      // 🔥 SECOND: Try Settings table in local database
+      final db = await AppDatabase().database;
+      final result = await db.query('settings', limit: 1);
+
+      if (result.isNotEmpty) {
+        final settings = result.first;
+        final percentage = settings['deductionPercentage'];
+        if (percentage != null) {
+          final value = (percentage is num)
+              ? percentage.toDouble()
+              : double.tryParse(percentage.toString()) ?? 30.0;
+
+          setState(() => _deductionPercentage = value);
+
+          // Also save to SharedPreferences for next time
+          await prefs.setDouble('deduction_percentage', value);
+          print('📊 Loaded deduction from database: $value%');
+          return;
+        }
+      }
+
+      // 🔥 THIRD: Default fallback
+      setState(() => _deductionPercentage = 30.0);
+      await prefs.setDouble('deduction_percentage', 30.0);
+      print('📊 Using default deduction: 30%');
+
+    } catch (e) {
+      ErrorHandler.logError(e, null, screen: 'BuyingScreen', action: 'loadDeductionSettings');
+      setState(() => _deductionPercentage = 30.0);
     }
   }
 

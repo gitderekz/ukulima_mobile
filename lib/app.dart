@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:ukulima_mobile_v1/screens/developer/error_logs_screen.dart';
 import 'package:ukulima_mobile_v1/screens/developer/table_content_screen.dart';
+import 'package:ukulima_mobile_v1/screens/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'config/app_config.dart';
 import 'config/theme.dart';
@@ -278,6 +279,8 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
             return MaterialPageRoute(builder: (_) => const FarmerLoansScreen());
           case '/profile':
             return MaterialPageRoute(builder: (_) => const UserProfileScreen());
+          case '/settings':
+            return MaterialPageRoute(builder: (_) => const SettingsScreen());
           case '/database-manager':
             return MaterialPageRoute(builder: (_) => const DatabaseManagerScreen());
           default:
@@ -305,7 +308,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
         '/farmers': (context) => const FarmersScreen(),
         '/farmer-loans': (context) => const FarmerLoansScreen(),
         '/profile': (context) => const UserProfileScreen(),
-        '/settings': (context) => const UserProfileScreen(),
+        '/settings': (context) => const SettingsScreen(),
         '/database-manager': (context) => const DatabaseManagerScreen(),
         '/error-logs': (context) => const ErrorLogsScreen(),
         '/table-content': (context) {

@@ -144,6 +144,7 @@ import 'package:ukulima_mobile_v1/core/network/api_client.dart';
 import 'package:ukulima_mobile_v1/core/utils/error_handler.dart';
 import 'package:ukulima_mobile_v1/screens/developer/error_logs_screen.dart';
 import 'package:ukulima_mobile_v1/screens/home/main_navigation.dart';
+import 'package:ukulima_mobile_v1/screens/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'package:ukulima_mobile_v1/screens/auth/login_screen.dart';
 import 'package:ukulima_mobile_v1/screens/auth/splash_screen.dart';
@@ -317,7 +318,7 @@ class AppRoot extends StatelessWidget {
         '/farmers': (context) => const FarmersScreen(),
         '/farmer-loans': (context) => const FarmerLoansScreen(),
         '/profile': (context) => const UserProfileScreen(),
-        '/settings': (context) => const UserProfileScreen(),
+        '/settings': (context) => const SettingsScreen(),
         '/database-manager': (context) => const DatabaseManagerScreen(),
         '/error-logs': (context) => const ErrorLogsScreen(),
       },
