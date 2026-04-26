@@ -366,13 +366,24 @@ class LoanRepository {
   }
 
   // 🔥 NEW: Get all farmer loans (both active and completed)
-  Future<List<FarmerLoan>> getAllFarmerLoans(int farmerId) async {
+  Future<List<FarmerLoan>> getFarmerLoans(int farmerId) async {
     final db = await _database.database;
 
     final result = await db.query(
       'farmer_loans',
       where: 'farmerId = ?',
       whereArgs: [farmerId],
+      orderBy: 'issuedDate DESC',
+    );
+
+    return result.map((json) => FarmerLoan.fromJson(json)).toList();
+  }
+
+  Future<List<FarmerLoan>> getAllFarmerLoans() async {
+    final db = await _database.database;
+
+    final result = await db.query(
+      'farmer_loans',
       orderBy: 'issuedDate DESC',
     );
 

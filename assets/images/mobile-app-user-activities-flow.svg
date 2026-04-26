@@ -1,0 +1,331 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1550" style="background-color: #f5f7fa; font-family: 'Segoe UI', Arial, sans-serif;">
+    <defs>
+        <style>
+            .title { font-size: 22px; font-weight: bold; fill: #e67e22; }
+            .box-auth { fill: #e8f5e9; stroke: #4caf50; stroke-width: 2; rx: 10; }
+            .box-dashboard { fill: #e3f2fd; stroke: #2196f3; stroke-width: 2; rx: 10; }
+            .box-buying { fill: #fff3e0; stroke: #ff9800; stroke-width: 2; rx: 10; }
+            .box-loan { fill: #fce4ec; stroke: #e91e63; stroke-width: 2; rx: 10; }
+            .box-rebale { fill: #f3e5f5; stroke: #9c27b0; stroke-width: 2; rx: 10; }
+            .box-transport { fill: #e8eaf6; stroke: #3f51b5; stroke-width: 2; rx: 10; }
+            .box-sync { fill: #e0f2f1; stroke: #009688; stroke-width: 2; rx: 10; }
+            .box-receipt { fill: #fff8e1; stroke: #ffc107; stroke-width: 2; rx: 10; }
+            .box-offline { fill: #ffebee; stroke: #f44336; stroke-width: 2; rx: 10; stroke-dasharray: 5,5; }
+            .step-text { font-size: 11px; fill: #333; }
+            .db-text { font-size: 9px; fill: #e67e22; font-style: italic; }
+            .sync-text { font-size: 9px; fill: #009688; font-style: italic; }
+            .arrow-line { stroke: #666; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+            .arrow-offline { stroke: #f44336; stroke-width: 2; fill: none; marker-end: url(#arrow-red); stroke-dasharray: 5,5; }
+            .section-title { font-size: 16px; font-weight: bold; fill: #333; }
+        </style>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#666"/>
+        </marker>
+        <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#f44336"/>
+        </marker>
+        <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+            <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.1"/>
+        </filter>
+    </defs>
+
+    <rect width="1600" height="1550" fill="#f5f7fa"/>
+
+    <!-- Title -->
+    <text x="800" y="35" text-anchor="middle" class="title">UKULIMA ERP - MOBILE APP USER ACTIVITIES FLOW</text>
+    <text x="800" y="55" text-anchor="middle" font-size="12" fill="#666">Offline-First Architecture | Local SQLite + Sync Queue → Server Upload/Download</text>
+
+    <!-- ============ ROW 1: AUTH ============ -->
+    <text x="40" y="85" class="section-title">1. AUTHENTICATION &amp; SPLASH</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="95" width="180" height="65" class="box-auth"/>
+        <text x="130" y="115" text-anchor="middle" font-size="12" font-weight="bold" fill="#2e7d32">🚀 Splash Screen</text>
+        <text x="130" y="132" text-anchor="middle" class="db-text">Check stored token</text>
+        <text x="130" y="147" text-anchor="middle" class="db-text">SQLite: users WHERE isLoggedIn=1</text>
+    </g>
+
+    <path d="M 220 127 L 270 127" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="280" y="95" width="180" height="65" class="box-auth"/>
+        <text x="370" y="115" text-anchor="middle" font-size="12" font-weight="bold" fill="#2e7d32">🔐 Login</text>
+        <text x="370" y="132" text-anchor="middle" class="db-text">Online: POST /api/auth/login</text>
+        <text x="370" y="147" text-anchor="middle" class="db-text">Offline: SQLite local auth</text>
+    </g>
+
+    <path d="M 460 127 L 510 127" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="520" y="95" width="220" height="65" class="box-dashboard"/>
+        <text x="630" y="115" text-anchor="middle" font-size="12" font-weight="bold" fill="#1565c0">📊 Main Navigation</text>
+        <text x="630" y="132" text-anchor="middle" class="db-text">Bottom Nav: Dashboard, Buying,</text>
+        <text x="630" y="147" text-anchor="middle" class="db-text">Rebale, Transport, Receipts</text>
+    </g>
+
+    <!-- ============ ROW 2: BUYING ============ -->
+    <text x="40" y="195" class="section-title">2. BUYING MODULE (Offline-First)</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="205" width="180" height="75" class="box-buying"/>
+        <text x="130" y="223" text-anchor="middle" font-size="11" font-weight="bold" fill="#e65100">🔍 Select Farmer</text>
+        <text x="130" y="240" text-anchor="middle" class="db-text">SQLite: SELECT farmers</text>
+        <text x="130" y="255" text-anchor="middle" class="db-text">Dropdown with initial results</text>
+    </g>
+
+    <path d="M 220 242 L 270 242" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="280" y="205" width="180" height="75" class="box-buying"/>
+        <text x="370" y="223" text-anchor="middle" font-size="11" font-weight="bold" fill="#e65100">🌾 Select Crop/Grade</text>
+        <text x="370" y="240" text-anchor="middle" class="db-text">SQLite: SELECT crops, grades</text>
+        <text x="370" y="255" text-anchor="middle" class="db-text">Auto-fetch price</text>
+    </g>
+
+    <path d="M 460 242 L 510 242" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="520" y="205" width="180" height="75" class="box-buying"/>
+        <text x="610" y="223" text-anchor="middle" font-size="11" font-weight="bold" fill="#e65100">📦 Add Bales to Queue</text>
+        <text x="610" y="240" text-anchor="middle" class="db-text">Local state: AccumulatedBales[]</text>
+        <text x="610" y="255" text-anchor="middle" class="db-text">Edit/Delete in queue</text>
+    </g>
+
+    <path d="M 700 242 L 750 242" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="760" y="205" width="240" height="75" class="box-offline"/>
+        <text x="880" y="223" text-anchor="middle" font-size="11" font-weight="bold" fill="#c62828">💾 LOCAL TRANSACTION</text>
+        <text x="880" y="240" text-anchor="middle" class="db-text">INSERT purchases + bales</text>
+        <text x="880" y="255" text-anchor="middle" class="db-text">UPDATE farmer_loans + farmers</text>
+    </g>
+
+    <path d="M 1000 242 L 1050 242" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1060" y="205" width="200" height="75" class="box-sync"/>
+        <text x="1160" y="223" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">🔄 ADD TO SYNC QUEUE</text>
+        <text x="1160" y="240" text-anchor="middle" class="sync-text">INSERT sync_queue</text>
+        <text x="1160" y="255" text-anchor="middle" class="sync-text">table=purchases, op=CREATE</text>
+    </g>
+
+    <path d="M 1260 242 L 1310 242" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1320" y="205" width="220" height="75" class="box-receipt"/>
+        <text x="1430" y="223" text-anchor="middle" font-size="11" font-weight="bold" fill="#f57f17">🧾 Show Receipt</text>
+        <text x="1430" y="240" text-anchor="middle" class="db-text">All bales + loan deduction</text>
+        <text x="1430" y="255" text-anchor="middle" class="db-text">🖨️ Print A4 Receipt</text>
+    </g>
+
+    <!-- ============ ROW 3: LOAN ASSIGNMENT ============ -->
+    <text x="40" y="315" class="section-title">3. LOAN ASSIGNMENT (Offline-First)</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="325" width="200" height="75" class="box-loan"/>
+        <text x="140" y="343" text-anchor="middle" font-size="11" font-weight="bold" fill="#c62828">🔍 Select Farmer</text>
+        <text x="140" y="360" text-anchor="middle" class="db-text">SQLite: SELECT farmers</text>
+        <text x="140" y="375" text-anchor="middle" class="db-text">Show current debt</text>
+    </g>
+
+    <path d="M 240 362 L 290 362" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="300" y="325" width="200" height="75" class="box-loan"/>
+        <text x="400" y="343" text-anchor="middle" font-size="11" font-weight="bold" fill="#c62828">📋 Enter Quantities</text>
+        <text x="400" y="360" text-anchor="middle" class="db-text">SQLite: SELECT loans</text>
+        <text x="400" y="375" text-anchor="middle" class="db-text">NumericInput per loan type</text>
+    </g>
+
+    <path d="M 500 362 L 550 362" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="560" y="325" width="240" height="75" class="box-offline"/>
+        <text x="680" y="343" text-anchor="middle" font-size="11" font-weight="bold" fill="#c62828">💾 LOCAL TRANSACTION</text>
+        <text x="680" y="360" text-anchor="middle" class="db-text">INSERT farmer_loans</text>
+        <text x="680" y="375" text-anchor="middle" class="db-text">UPDATE farmers.totalDebt</text>
+    </g>
+
+    <path d="M 800 362 L 850 362" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="860" y="325" width="200" height="75" class="box-sync"/>
+        <text x="960" y="343" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">🔄 ADD TO SYNC QUEUE</text>
+        <text x="960" y="360" text-anchor="middle" class="sync-text">INSERT sync_queue</text>
+        <text x="960" y="375" text-anchor="middle" class="sync-text">table=farmer_loans</text>
+    </g>
+
+    <path d="M 1060 362 L 1110 362" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1120" y="325" width="200" height="75" class="box-receipt"/>
+        <text x="1220" y="343" text-anchor="middle" font-size="11" font-weight="bold" fill="#f57f17">🧾 Show Receipt</text>
+        <text x="1220" y="360" text-anchor="middle" class="db-text">Loan items + totals</text>
+        <text x="1220" y="375" text-anchor="middle" class="db-text">🖨️ Print A4 Receipt</text>
+    </g>
+
+    <!-- ============ ROW 4: REBALE ============ -->
+    <text x="40" y="435" class="section-title">4. REBALE (Offline-First)</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="445" width="200" height="75" class="box-rebale"/>
+        <text x="140" y="463" text-anchor="middle" font-size="11" font-weight="bold" fill="#6a1b9a">📋 Manual/Track Mode</text>
+        <text x="140" y="480" text-anchor="middle" class="db-text">SQLite: SELECT bales</text>
+        <text x="140" y="495" text-anchor="middle" class="db-text">WHERE status='purchased'</text>
+    </g>
+
+    <path d="M 240 482 L 290 482" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="300" y="445" width="200" height="75" class="box-rebale"/>
+        <text x="400" y="463" text-anchor="middle" font-size="11" font-weight="bold" fill="#6a1b9a">📦 Add to Queue</text>
+        <text x="400" y="480" text-anchor="middle" class="db-text">Local state: AccumulatedRebales[]</text>
+        <text x="400" y="495" text-anchor="middle" class="db-text">Edit/Delete in queue</text>
+    </g>
+
+    <path d="M 500 482 L 550 482" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="560" y="445" width="260" height="75" class="box-offline"/>
+        <text x="690" y="463" text-anchor="middle" font-size="11" font-weight="bold" fill="#c62828">💾 LOCAL TRANSACTION</text>
+        <text x="690" y="480" text-anchor="middle" class="db-text">INSERT rebales + rebale_bales</text>
+        <text x="690" y="495" text-anchor="middle" class="db-text">UPDATE bales SET status='rebaled'</text>
+    </g>
+
+    <path d="M 820 482 L 870 482" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="880" y="445" width="200" height="75" class="box-sync"/>
+        <text x="980" y="463" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">🔄 ADD TO SYNC QUEUE</text>
+        <text x="980" y="480" text-anchor="middle" class="sync-text">INSERT sync_queue</text>
+        <text x="980" y="495" text-anchor="middle" class="sync-text">tables=rebales, rebale_bales</text>
+    </g>
+
+    <path d="M 1080 482 L 1130 482" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1140" y="445" width="200" height="75" class="box-receipt"/>
+        <text x="1240" y="463" text-anchor="middle" font-size="11" font-weight="bold" fill="#f57f17">🧾 Show Receipt</text>
+        <text x="1240" y="480" text-anchor="middle" class="db-text">Grouped by receipt #</text>
+        <text x="1240" y="495" text-anchor="middle" class="db-text">🖨️ Print A4 Receipt</text>
+    </g>
+
+    <!-- ============ ROW 5: TRANSPORT ============ -->
+    <text x="40" y="555" class="section-title">5. TRANSPORT (Offline-First)</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="565" width="180" height="75" class="box-transport"/>
+        <text x="130" y="583" text-anchor="middle" font-size="11" font-weight="bold" fill="#283593">👤 Driver/Vehicle</text>
+        <text x="130" y="600" text-anchor="middle" class="db-text">Form inputs</text>
+        <text x="130" y="615" text-anchor="middle" class="db-text">Validate fields</text>
+    </g>
+
+    <path d="M 220 602 L 270 602" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="280" y="565" width="200" height="75" class="box-transport"/>
+        <text x="380" y="583" text-anchor="middle" font-size="11" font-weight="bold" fill="#283593">📍 Select Route</text>
+        <text x="380" y="600" text-anchor="middle" class="db-text">SQLite: SELECT locations</text>
+        <text x="380" y="615" text-anchor="middle" class="db-text">Origin + Destination</text>
+    </g>
+
+    <path d="M 480 602 L 530 602" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="540" y="565" width="220" height="75" class="box-transport"/>
+        <text x="650" y="583" text-anchor="middle" font-size="11" font-weight="bold" fill="#283593">📦 Load Rebales</text>
+        <text x="650" y="600" text-anchor="middle" class="db-text">SQLite: SELECT rebales</text>
+        <text x="650" y="615" text-anchor="middle" class="db-text">WHERE status='stored'</text>
+    </g>
+
+    <path d="M 760 602 L 810 602" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="820" y="565" width="260" height="75" class="box-offline"/>
+        <text x="950" y="583" text-anchor="middle" font-size="11" font-weight="bold" fill="#c62828">💾 LOCAL TRANSACTION</text>
+        <text x="950" y="600" text-anchor="middle" class="db-text">INSERT transports + transport_rebales</text>
+        <text x="950" y="615" text-anchor="middle" class="db-text">UPDATE rebales SET status='transported'</text>
+    </g>
+
+    <path d="M 1080 602 L 1130 602" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1140" y="565" width="200" height="75" class="box-sync"/>
+        <text x="1240" y="583" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">🔄 ADD TO SYNC QUEUE</text>
+        <text x="1240" y="600" text-anchor="middle" class="sync-text">INSERT sync_queue</text>
+        <text x="1240" y="615" text-anchor="middle" class="sync-text">tables=transports, transport_rebales</text>
+    </g>
+
+    <!-- ============ SYNC FLOW ============ -->
+    <text x="40" y="690" class="section-title">6. SYNC PROCESS (Upload First → Download Second)</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="700" width="280" height="100" class="box-sync"/>
+        <text x="180" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🔄 SYNC CENTER</text>
+        <text x="180" y="740" text-anchor="middle" class="sync-text">1️⃣ UPLOAD: POST /api/sync/upload</text>
+        <text x="180" y="755" text-anchor="middle" class="sync-text">Send all pending sync_queue records</text>
+        <text x="180" y="770" text-anchor="middle" class="sync-text">2️⃣ DOWNLOAD: POST /api/sync/download</text>
+        <text x="180" y="785" text-anchor="middle" class="sync-text">Get fresh reference data</text>
+    </g>
+
+    <path d="M 320 750 L 370 750" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="380" y="700" width="250" height="100" class="box-sync"/>
+        <text x="505" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">📥 DOWNLOAD TABLES</text>
+        <text x="505" y="740" text-anchor="middle" class="sync-text">locations, warehouses, crops</text>
+        <text x="505" y="755" text-anchor="middle" class="sync-text">grades, prices, loans, farmers</text>
+        <text x="505" y="770" text-anchor="middle" class="sync-text">farmer_loans, roles, users</text>
+        <text x="505" y="785" text-anchor="middle" class="sync-text">settings (deduction %)</text>
+    </g>
+
+    <path d="M 630 750 L 680 750" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="690" y="700" width="280" height="100" class="box-sync"/>
+        <text x="830" y="720" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">💾 UPDATE LOCAL DB</text>
+        <text x="830" y="740" text-anchor="middle" class="sync-text">INSERT OR REPLACE all tables</text>
+        <text x="830" y="755" text-anchor="middle" class="sync-text">Mark sync_queue as synced</text>
+        <text x="830" y="770" text-anchor="middle" class="sync-text">Sync deduction% to SharedPreferences</text>
+        <text x="830" y="785" text-anchor="middle" class="sync-text">Update lastSync timestamp</text>
+    </g>
+
+    <!-- ============ OTHER SCREENS ============ -->
+    <text x="40" y="840" class="section-title">7. RECEIPTS, REPORTS, PROFILE, SETTINGS</text>
+
+    <g filter="url(#shadow)">
+        <rect x="40" y="850" width="220" height="70" class="box-receipt"/>
+        <text x="150" y="870" text-anchor="middle" font-size="11" font-weight="bold" fill="#f57f17">🧾 RECEIPTS</text>
+        <text x="150" y="887" text-anchor="middle" class="db-text">SQLite: SELECT purchases, rebales,</text>
+        <text x="150" y="902" text-anchor="middle" class="db-text">transports (grouped, search, filter)</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="280" y="850" width="220" height="70" class="box-receipt"/>
+        <text x="390" y="870" text-anchor="middle" font-size="11" font-weight="bold" fill="#f57f17">📈 REPORTS</text>
+        <text x="390" y="887" text-anchor="middle" class="db-text">SQLite queries + summaries</text>
+        <text x="390" y="902" text-anchor="middle" class="db-text">Export: PDF, Excel, CSV</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="520" y="850" width="220" height="70" class="box-dashboard"/>
+        <text x="630" y="870" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">👤 PROFILE</text>
+        <text x="630" y="887" text-anchor="middle" class="db-text">SQLite: SELECT users WHERE isLoggedIn=1</text>
+        <text x="630" y="902" text-anchor="middle" class="db-text">Edit name, phone; Logout</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="760" y="850" width="220" height="70" class="box-dashboard"/>
+        <text x="870" y="870" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">⚙️ SETTINGS</text>
+        <text x="870" y="887" text-anchor="middle" class="db-text">Dark Mode, Language</text>
+        <text x="870" y="902" text-anchor="middle" class="db-text">Deduction %, DB Size, Network</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="1000" y="850" width="250" height="70" class="box-auth"/>
+        <text x="1125" y="870" text-anchor="middle" font-size="11" font-weight="bold" fill="#2e7d32">🐛 ERROR LOGS (Dev)</text>
+        <text x="1125" y="887" text-anchor="middle" class="db-text">SQLite: SELECT error_logs</text>
+        <text x="1125" y="902" text-anchor="middle" class="db-text">Copy, Delete, Share logs</text>
+    </g>
+
+</svg>

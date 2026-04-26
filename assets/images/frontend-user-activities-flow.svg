@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1400" style="background-color: #f5f7fa; font-family: 'Segoe UI', Arial, sans-serif;">
+    <defs>
+        <style>
+            .title { font-size: 22px; font-weight: bold; fill: #1a472a; }
+            .box-login { fill: #e8f5e9; stroke: #4caf50; stroke-width: 2; rx: 10; }
+            .box-dashboard { fill: #e3f2fd; stroke: #2196f3; stroke-width: 2; rx: 10; }
+            .box-buying { fill: #fff3e0; stroke: #ff9800; stroke-width: 2; rx: 10; }
+            .box-loan { fill: #fce4ec; stroke: #e91e63; stroke-width: 2; rx: 10; }
+            .box-rebale { fill: #f3e5f5; stroke: #9c27b0; stroke-width: 2; rx: 10; }
+            .box-transport { fill: #e8eaf6; stroke: #3f51b5; stroke-width: 2; rx: 10; }
+            .box-receipt { fill: #e0f2f1; stroke: #009688; stroke-width: 2; rx: 10; }
+            .box-report { fill: #fff8e1; stroke: #ffc107; stroke-width: 2; rx: 10; }
+            .step-text { font-size: 11px; fill: #333; }
+            .api-text { font-size: 9px; fill: #666; font-style: italic; }
+            .arrow-line { stroke: #666; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+            .section-title { font-size: 16px; font-weight: bold; fill: #333; }
+        </style>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#666"/>
+        </marker>
+        <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4caf50"/>
+        </marker>
+        <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+            <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.1"/>
+        </filter>
+    </defs>
+
+    <rect width="1600" height="1400" fill="#f5f7fa"/>
+
+    <!-- Title -->
+    <text x="800" y="35" text-anchor="middle" class="title">UKULIMA ERP - WEB FRONTEND USER ACTIVITIES FLOW</text>
+    <text x="800" y="55" text-anchor="middle" font-size="12" fill="#666">Complete User Journey from Login to Receipt/Report Generation</text>
+
+    <!-- ============ COLUMN 1: AUTH & DASHBOARD ============ -->
+    <text x="60" y="90" class="section-title">1. AUTHENTICATION</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="100" width="200" height="60" class="box-login"/>
+        <text x="150" y="122" text-anchor="middle" font-size="13" font-weight="bold" fill="#2e7d32">🔐 LOGIN</text>
+        <text x="150" y="140" text-anchor="middle" class="api-text">POST /api/auth/login</text>
+    </g>
+
+    <path d="M 250 130 L 310 130" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="320" y="100" width="200" height="60" class="box-dashboard"/>
+        <text x="420" y="122" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565c0">📊 DASHBOARD</text>
+        <text x="420" y="140" text-anchor="middle" class="api-text">GET /api/reports/dashboard</text>
+    </g>
+
+    <text x="60" y="195" class="section-title">2. BUYING MODULE</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="205" width="200" height="55" class="box-buying"/>
+        <text x="150" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#e65100">🔍 Search Farmer</text>
+        <text x="150" y="242" text-anchor="middle" class="api-text">GET /api/farmers/search?q=</text>
+    </g>
+
+    <path d="M 250 232 L 310 232" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="320" y="205" width="200" height="55" class="box-buying"/>
+        <text x="420" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#e65100">🌾 Select Crop/Grade</text>
+        <text x="420" y="242" text-anchor="middle" class="api-text">GET /api/crops, /api/grades, /api/prices</text>
+    </g>
+
+    <path d="M 520 232 L 580 232" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="590" y="205" width="180" height="55" class="box-buying"/>
+        <text x="680" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#e65100">📦 Add Bales</text>
+        <text x="680" y="242" text-anchor="middle" class="api-text">Local Queue (no API)</text>
+    </g>
+
+    <path d="M 770 232 L 830 232" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="840" y="205" width="200" height="55" class="box-buying"/>
+        <text x="940" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#e65100">✅ Complete Purchase</text>
+        <text x="940" y="242" text-anchor="middle" class="api-text">POST /api/purchases</text>
+    </g>
+
+    <path d="M 1040 232 L 1100 232" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1110" y="190" width="220" height="85" class="box-receipt"/>
+        <text x="1220" y="212" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🧾 Receipt Modal</text>
+        <text x="1220" y="230" text-anchor="middle" class="api-text">View all bales &amp; totals</text>
+        <text x="1220" y="248" text-anchor="middle" class="api-text">🖨️ Print A4 Receipt</text>
+    </g>
+
+    <!-- ============ COLUMN 2: LOAN & REBALE ============ -->
+    <text x="60" y="310" class="section-title">3. LOAN ASSIGNMENT</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="320" width="200" height="55" class="box-loan"/>
+        <text x="150" y="340" text-anchor="middle" font-size="12" font-weight="bold" fill="#c62828">🔍 Search Farmer</text>
+        <text x="150" y="357" text-anchor="middle" class="api-text">GET /api/farmers/search</text>
+    </g>
+
+    <path d="M 250 347 L 310 347" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="320" y="320" width="200" height="55" class="box-loan"/>
+        <text x="420" y="340" text-anchor="middle" font-size="12" font-weight="bold" fill="#c62828">📋 Select Loans</text>
+        <text x="420" y="357" text-anchor="middle" class="api-text">GET /api/loans</text>
+    </g>
+
+    <path d="M 520 347 L 580 347" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="590" y="320" width="200" height="55" class="box-loan"/>
+        <text x="690" y="340" text-anchor="middle" font-size="12" font-weight="bold" fill="#c62828">💳 Assign Loans</text>
+        <text x="690" y="357" text-anchor="middle" class="api-text">POST /api/farmer-loans</text>
+    </g>
+
+    <path d="M 790 347 L 850 347" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="860" y="320" width="180" height="55" class="box-receipt"/>
+        <text x="950" y="342" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🧾 Show Receipt</text>
+        <text x="950" y="358" text-anchor="middle" class="api-text">Print option</text>
+    </g>
+
+    <text x="60" y="410" class="section-title">4. REBALE (Repacking)</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="420" width="200" height="55" class="box-rebale"/>
+        <text x="150" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#6a1b9a">📋 Manual / Track Mode</text>
+        <text x="150" y="457" text-anchor="middle" class="api-text">GET /api/bales/available</text>
+    </g>
+
+    <path d="M 250 447 L 310 447" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="320" y="420" width="220" height="55" class="box-rebale"/>
+        <text x="430" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#6a1b9a">📦 Add Rebales to Queue</text>
+        <text x="430" y="457" text-anchor="middle" class="api-text">Local Queue (no API)</text>
+    </g>
+
+    <path d="M 540 447 L 600 447" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="610" y="420" width="220" height="55" class="box-rebale"/>
+        <text x="720" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#6a1b9a">✅ Complete Rebaling</text>
+        <text x="720" y="457" text-anchor="middle" class="api-text">POST /api/rebales/batch</text>
+    </g>
+
+    <path d="M 830 447 L 890 447" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="900" y="420" width="180" height="55" class="box-receipt"/>
+        <text x="990" y="442" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🧾 Show Receipt</text>
+        <text x="990" y="458" text-anchor="middle" class="api-text">Grouped by receipt #</text>
+    </g>
+
+    <!-- ============ COLUMN 3: TRANSPORT ============ -->
+    <text x="60" y="510" class="section-title">5. TRANSPORT</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="520" width="200" height="55" class="box-transport"/>
+        <text x="150" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#283593">👤 Driver/Vehicle Info</text>
+        <text x="150" y="557" text-anchor="middle" class="api-text">Form inputs</text>
+    </g>
+
+    <path d="M 250 547 L 310 547" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="320" y="520" width="200" height="55" class="box-transport"/>
+        <text x="420" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#283593">📍 Origin/Destination</text>
+        <text x="420" y="557" text-anchor="middle" class="api-text">GET /api/locations</text>
+    </g>
+
+    <path d="M 520 547 L 580 547" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="590" y="520" width="220" height="55" class="box-transport"/>
+        <text x="700" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#283593">📦 Load Rebales</text>
+        <text x="700" y="557" text-anchor="middle" class="api-text">GET /api/rebales?status=stored</text>
+    </g>
+
+    <path d="M 810 547 L 870 547" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="880" y="520" width="220" height="55" class="box-transport"/>
+        <text x="990" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#283593">🚛 Create Transport</text>
+        <text x="990" y="557" text-anchor="middle" class="api-text">POST /api/transports + rebaleIds[]</text>
+    </g>
+
+    <path d="M 1100 547 L 1160 547" class="arrow-line"/>
+
+    <g filter="url(#shadow)">
+        <rect x="1170" y="520" width="180" height="55" class="box-receipt"/>
+        <text x="1260" y="542" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🧾 Show Receipt</text>
+        <text x="1260" y="558" text-anchor="middle" class="api-text">With loaded rebales</text>
+    </g>
+
+    <!-- ============ REPORTS & RECEIPTS ============ -->
+    <text x="60" y="610" class="section-title">6. REPORTS &amp; RECEIPTS</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="620" width="250" height="80" class="box-report"/>
+        <text x="175" y="642" text-anchor="middle" font-size="12" font-weight="bold" fill="#f57f17">📈 REPORTS</text>
+        <text x="175" y="660" text-anchor="middle" class="api-text">GET /api/reports/purchases</text>
+        <text x="175" y="676" text-anchor="middle" class="api-text">Export: PDF, Excel, CSV</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="330" y="620" width="250" height="80" class="box-receipt"/>
+        <text x="455" y="642" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🧾 RECEIPTS VIEWER</text>
+        <text x="455" y="660" text-anchor="middle" class="api-text">GET purchases, rebales, transports</text>
+        <text x="455" y="676" text-anchor="middle" class="api-text">Filter by date, type, search</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="610" y="620" width="250" height="80" class="box-receipt"/>
+        <text x="735" y="642" text-anchor="middle" font-size="12" font-weight="bold" fill="#00695c">🖨️ PRINT RECEIPT</text>
+        <text x="735" y="660" text-anchor="middle" class="api-text">A4 Tabular Format</text>
+        <text x="735" y="676" text-anchor="middle" class="api-text">Header + Items + Totals</text>
+    </g>
+
+    <!-- ============ MASTER DATA ============ -->
+    <text x="60" y="740" class="section-title">7. MASTER DATA MANAGEMENT</text>
+
+    <g filter="url(#shadow)">
+        <rect x="50" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="140" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">👥 Users CRUD</text>
+        <text x="140" y="788" text-anchor="middle" class="api-text">/api/users</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="250" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="340" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">👨‍🌾 Farmers CRUD</text>
+        <text x="340" y="788" text-anchor="middle" class="api-text">/api/farmers</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="450" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="540" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">📍 Locations</text>
+        <text x="540" y="788" text-anchor="middle" class="api-text">/api/locations</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="650" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="740" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">🏭 Warehouses</text>
+        <text x="740" y="788" text-anchor="middle" class="api-text">/api/warehouses</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="850" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="940" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">🌾 Crops/Grades</text>
+        <text x="940" y="788" text-anchor="middle" class="api-text">/api/crops, /api/grades</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="1050" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="1140" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">💰 Prices</text>
+        <text x="1140" y="788" text-anchor="middle" class="api-text">/api/prices</text>
+    </g>
+
+    <g filter="url(#shadow)">
+        <rect x="1250" y="750" width="180" height="60" class="box-dashboard"/>
+        <text x="1340" y="772" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565c0">⚙️ Settings</text>
+        <text x="1340" y="788" text-anchor="middle" class="api-text">/api/settings</text>
+    </g>
+
+</svg>

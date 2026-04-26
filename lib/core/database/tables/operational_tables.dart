@@ -42,6 +42,8 @@ class OperationalTables {
       updatedAt TEXT NOT NULL,
       syncStatus TEXT DEFAULT 'pending',
       deviceId TEXT NOT NULL,
+      originalDeviceId TEXT,
+      originalLocalId INTEGER,
       syncError TEXT,
       FOREIGN KEY (farmerId) REFERENCES farmers(id),
       FOREIGN KEY (loanId) REFERENCES loans(id)

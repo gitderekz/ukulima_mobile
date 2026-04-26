@@ -2311,6 +2311,7 @@ class RebaleReceiptSheet extends StatelessWidget {
       title: 'REBALE RECEIPT', receiptNumber: receiptNumber, date: rebales.first.rebaleDate,
       headerInfo: [headerInfo], tableHeaders: tableHeaders, tableRows: tableRows,
       totalsLabels: totalsLabels, totalsValues: totalsValues,
+      totalsRow:['','','','','']
     );
   }
 

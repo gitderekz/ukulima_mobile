@@ -1638,6 +1638,7 @@ class TransportReceiptSheet extends StatelessWidget {
       title: 'TRANSPORT RECEIPT', receiptNumber: transport.receiptNumber, date: transport.transportDate,
       headerInfo: [headerInfo], tableHeaders: tableHeaders, tableRows: tableRows,
       totalsLabels: totalsLabels, totalsValues: totalsValues,
+      totalsRow:['','','','','']
     );
   }
 

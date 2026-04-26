@@ -1257,6 +1257,7 @@ class _ReceiptDetailsSheetState extends State<ReceiptDetailsSheet> {
       tableRows: tableRows,
       totalsLabels: totalsLabels,
       totalsValues: totalsValues,
+      totalsRow:['','','','','']
     );
   }
 
@@ -1294,6 +1295,7 @@ class _ReceiptDetailsSheetState extends State<ReceiptDetailsSheet> {
       tableRows: tableRows,
       totalsLabels: ['Total Rebales: ${rebales.length}', 'Total Mass: ${totalMass.toStringAsFixed(2)} kg'],
       totalsValues: ['', 'TZS ${totalAmount.toStringAsFixed(0)}'],
+        totalsRow:['','','','','']
     );
   }
 
@@ -1329,6 +1331,7 @@ class _ReceiptDetailsSheetState extends State<ReceiptDetailsSheet> {
       tableRows: tableRows,
       totalsLabels: ['Total Rebales: ${_relatedRebales.length}', 'Total Mass: ${transport.totalMass.toStringAsFixed(2)} kg'],
       totalsValues: ['', 'TZS ${transport.totalAmount.toStringAsFixed(0)}'],
+        totalsRow:['','','','','']
     );
   }
 

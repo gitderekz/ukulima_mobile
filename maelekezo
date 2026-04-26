@@ -164,3 +164,17 @@ NOTE: The above details are just suggestions to enhance the user experience and 
 </svg>
 
 *BELOW ARE THE CURRENT SOURCE CODES*
+
+
+
+=======================================
+
+Improvement in the most sensitive part
+IN MOBILE APP
+1. When farmer loans are captured in farmerloan screen, we also need to update table farmers the column totalDebt (take the added new loans and add them to the current totalDebt of that farmer)
+2.When loanDeduction is entered we need to update 2 tables[farmerloans, farmers]
+-in farmerloans we only update column remainingDebt
+-in farmers we update column totalDebt
+
+
+

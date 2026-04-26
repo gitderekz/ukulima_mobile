@@ -1453,6 +1453,7 @@ class LoanReceiptSheet extends StatelessWidget {
       tableRows: tableRows,
       totalsLabels: totalsLabels,
       totalsValues: totalsValues,
+      totalsRow:['','','','','']
     );
   }
 

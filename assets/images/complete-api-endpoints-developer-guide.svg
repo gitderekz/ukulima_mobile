@@ -1,0 +1,566 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 2400" style="background-color: #f8fafc; font-family: 'Segoe UI', Arial, sans-serif;">
+    <defs>
+        <style>
+            .main-title { font-size: 26px; font-weight: bold; fill: #0f172a; }
+            .subtitle { font-size: 14px; fill: #64748b; }
+            .section-title { font-size: 18px; font-weight: bold; fill: #fff; }
+            .endpoint-title { font-size: 13px; font-weight: bold; fill: #fff; }
+            .method-get { fill: #22c55e; font-weight: bold; font-size: 11px; }
+            .method-post { fill: #3b82f6; font-weight: bold; font-size: 11px; }
+            .method-put { fill: #f59e0b; font-weight: bold; font-size: 11px; }
+            .method-patch { fill: #8b5cf6; font-weight: bold; font-size: 11px; }
+            .method-delete { fill: #ef4444; font-weight: bold; font-size: 11px; }
+            .route-text { font-size: 11px; fill: #e2e8f0; font-family: 'Courier New', monospace; }
+            .desc-text { font-size: 10px; fill: #cbd5e1; }
+            .param-text { font-size: 9px; fill: #94a3b8; }
+            .body-text { font-size: 9px; fill: #94a3b8; font-family: 'Courier New', monospace; }
+            .response-text { font-size: 9px; fill: #86efac; font-family: 'Courier New', monospace; }
+            .note-text { font-size: 9px; fill: #fbbf24; font-style: italic; }
+            .legend-text { font-size: 11px; fill: #475569; }
+            .header-bg-auth { fill: #1e40af; }
+            .header-bg-sync { fill: #0e7490; }
+            .header-bg-farmers { fill: #15803d; }
+            .header-bg-crops { fill: #166534; }
+            .header-bg-prices { fill: #854d0e; }
+            .header-bg-purchases { fill: #9a3412; }
+            .header-bg-rebales { fill: #6b21a8; }
+            .header-bg-transports { fill: #1e3a5f; }
+            .header-bg-loans { fill: #b91c1c; }
+            .header-bg-locations { fill: #0d9488; }
+            .header-bg-reports { fill: #a16207; }
+            .header-bg-settings { fill: #4f46e5; }
+            .card-bg { fill: #1e293b; stroke: #334155; stroke-width: 1.5; }
+            .card-bg-alt { fill: #0f172a; stroke: #334155; stroke-width: 1.5; }
+        </style>
+        <filter id="shadow">
+            <feDropShadow dx="2" dy="2" stdDeviation="4" flood-opacity="0.15"/>
+        </filter>
+        <filter id="shadow-sm">
+            <feDropShadow dx="1" dy="1" stdDeviation="2" flood-opacity="0.1"/>
+        </filter>
+    </defs>
+
+    <!-- Background -->
+    <rect width="1800" height="2400" fill="#f8fafc"/>
+
+    <!-- ============================================ -->
+    <!-- HEADER -->
+    <!-- ============================================ -->
+    <rect x="0" y="0" width="1800" height="80" fill="#0f172a"/>
+    <text x="900" y="38" text-anchor="middle" class="main-title" fill="#f8fafc">UKULIMA ERP - COMPLETE API ENDPOINTS DEVELOPER GUIDE</text>
+    <text x="900" y="60" text-anchor="middle" class="subtitle">Base URL: http://localhost:5000/api | All endpoints require Bearer Token (except /auth/login, /auth/signup)</text>
+
+    <!-- ============================================ -->
+    <!-- LEGEND -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 95)">
+        <rect x="0" y="0" width="1740" height="45" fill="#fff" stroke="#e2e8f0" rx="8" filter="url(#shadow-sm)"/>
+        <text x="20" y="28" class="legend-text" font-weight="bold">Legend:</text>
+        <rect x="100" y="12" width="45" height="18" fill="#22c55e" rx="4"/>
+        <text x="108" y="25" font-size="10" fill="#fff" font-weight="bold">GET</text>
+        <text x="155" y="28" class="legend-text">Read</text>
+        <rect x="220" y="12" width="45" height="18" fill="#3b82f6" rx="4"/>
+        <text x="228" y="25" font-size="10" fill="#fff" font-weight="bold">POST</text>
+        <text x="275" y="28" class="legend-text">Create</text>
+        <rect x="350" y="12" width="45" height="18" fill="#f59e0b" rx="4"/>
+        <text x="358" y="25" font-size="10" fill="#fff" font-weight="bold">PUT</text>
+        <text x="405" y="28" class="legend-text">Update</text>
+        <rect x="480" y="12" width="50" height="18" fill="#8b5cf6" rx="4"/>
+        <text x="488" y="25" font-size="10" fill="#fff" font-weight="bold">PATCH</text>
+        <text x="540" y="28" class="legend-text">Partial Update</text>
+        <rect x="650" y="12" width="55" height="18" fill="#ef4444" rx="4"/>
+        <text x="658" y="25" font-size="10" fill="#fff" font-weight="bold">DELETE</text>
+        <text x="715" y="28" class="legend-text">Remove</text>
+        <text x="810" y="28" class="legend-text">🔒 = All Authenticated | ⭐ = Admin/IT/Dev Only | 📱 = Mobile Sync</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 1. AUTHENTICATION -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 155)">
+        <rect x="0" y="0" width="560" height="28" fill="#1e40af" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">1. AUTHENTICATION /auth</text>
+
+        <rect x="0" y="35" width="560" height="95" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /auth/login</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">🔓 Public - Login &amp; get JWT token</text>
+        <text x="15" y="90" class="body-text">Body: { email, password }</text>
+        <text x="15" y="107" class="response-text">Response: { success, data: { token, user } }</text>
+
+        <rect x="0" y="138" width="560" height="80" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="158">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /auth/signup</tspan>
+        </text>
+        <text x="15" y="176" class="desc-text">🔓 Public - Register new user</text>
+        <text x="15" y="193" class="body-text">Body: { firstName, lastName, email, phone, password, role, code, locationId }</text>
+
+        <rect x="0" y="226" width="560" height="65" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="246">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /auth/me</tspan>
+        </text>
+        <text x="15" y="264" class="desc-text">🔒 Get current authenticated user profile</text>
+        <text x="15" y="281" class="response-text">Response: { success, user }</text>
+
+        <rect x="0" y="299" width="560" height="50" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="319">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /auth/forgot-password</tspan>
+        </text>
+        <text x="15" y="337" class="desc-text">🔓 Public - Request password reset | Body: { email }</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 2. SYNC (Mobile) -->
+    <!-- ============================================ -->
+    <g transform="translate(610, 155)">
+        <rect x="0" y="0" width="560" height="28" fill="#0e7490" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">2. MOBILE SYNC /sync 📱</text>
+
+        <rect x="0" y="35" width="560" height="65" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /sync/upload</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">🔒 Upload offline data → Server | Body: { userId, purchases[], bales[], rebales[], rebaleBales[], transports[], transportRebales[], farmerLoans[], loanDeductions[] }</text>
+        <text x="15" y="90" class="response-text">Response: { success, summary: { purchases, bales, ... }, errors[] }</text>
+
+        <rect x="0" y="108" width="560" height="65" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="128">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /sync/download</tspan>
+        </text>
+        <text x="15" y="146" class="desc-text">🔒 Download reference data → Mobile | Body: { userId, locationId }</text>
+        <text x="15" y="163" class="response-text">Response: { locations, warehouses, farmers[], crops[], grades[], prices[], loans[], farmerLoans[], roles[], users[], settings }</text>
+
+        <rect x="0" y="181" width="560" height="50" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="201">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /sync/download-partial</tspan>
+        </text>
+        <text x="15" y="219" class="desc-text">🔒 Download specific tables only | Body: { userId, locationId, tables:['crops','grades'] }</text>
+
+        <rect x="0" y="239" width="560" height="50" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="259">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /sync/status?userId=1</tspan>
+        </text>
+        <text x="15" y="277" class="desc-text">🔒 Get sync counts | Response: { totalFarmers, totalPurchases, totalBales, ... }</text>
+
+        <rect x="0" y="297" width="560" height="50" class="card-bg-alt" rx="8" fill="#1e293b" filter="url(#shadow-sm)"/>
+        <text x="15" y="317" class="note-text">📱 Mobile uploads with device ID prefixing: IDs like "DEV001-123" → extracted to local IDs on server</text>
+        <text x="15" y="335" class="note-text">🔄 Sync order: Upload first (prevent data loss) → Download reference data (update local DB)</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 3. FARMERS -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 530)">
+        <rect x="0" y="0" width="560" height="28" fill="#15803d" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">3. FARMERS /farmers 👨‍🌾</text>
+
+        <rect x="0" y="35" width="560" height="160" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /farmers</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">🔒 Get all farmers (location filtered) | Query: ?locationId=1</text>
+        <text x="15" y="90" class="response-text">Response: { success, data: farmers[], total }</text>
+        <text x="15" y="108" class="note-text">Each farmer includes: Location, FarmerLoans (active debt)</text>
+
+        <text x="15" y="130">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /farmers/search?q=john&amp;locationId=1</tspan>
+        </text>
+        <text x="15" y="148" class="desc-text">🔒 Search farmers by name/code/phone (min 2 chars)</text>
+
+        <text x="15" y="168">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /farmers/:id</tspan>
+        </text>
+        <text x="15" y="185" class="desc-text">🔒 Get single farmer with loans &amp; location details</text>
+
+        <rect x="0" y="203" width="560" height="80" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="223">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /farmers</tspan>
+        </text>
+        <text x="15" y="241" class="desc-text">🔒 Create farmer | Body: { firstName, lastName, phone, locationId }</text>
+        <text x="15" y="258" class="body-text">Auto-generates: code = FRM-{timestamp}-{random}</text>
+
+        <text x="15" y="278">
+            <tspan class="method-put">PUT</tspan>
+            <tspan class="route-text">   /farmers/:id</tspan>
+        </text>
+
+        <text x="200" y="278">
+            <tspan class="method-delete">DELETE</tspan>
+            <tspan class="route-text"> /farmers/:id</tspan>
+        </text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 4. CROPS & GRADES -->
+    <!-- ============================================ -->
+    <g transform="translate(610, 530)">
+        <rect x="0" y="0" width="560" height="28" fill="#166534" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">4. CROPS /crops | GRADES /grades | PRICES /prices 🌾</text>
+
+        <rect x="0" y="35" width="270" height="130" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="10" y="55"><tspan class="method-get">GET</tspan><tspan class="route-text"> /crops</tspan></text>
+        <text x="10" y="73"><tspan class="method-get">GET</tspan><tspan class="route-text"> /crops/:id</tspan></text>
+        <text x="10" y="91"><tspan class="method-post">POST</tspan><tspan class="route-text"> /crops</tspan></text>
+        <text x="10" y="109"><tspan class="method-put">PUT</tspan><tspan class="route-text">  /crops/:id</tspan></text>
+        <text x="10" y="127"><tspan class="method-delete">DELETE</tspan><tspan class="route-text">/crops/:id</tspan></text>
+        <text x="10" y="153" class="param-text">Body: { name, code, description? }</text>
+
+        <rect x="285" y="35" width="270" height="130" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="295" y="55"><tspan class="method-get">GET</tspan><tspan class="route-text"> /grades</tspan></text>
+        <text x="295" y="73"><tspan class="method-get">GET</tspan><tspan class="route-text"> /grades/:id</tspan></text>
+        <text x="295" y="91"><tspan class="method-post">POST</tspan><tspan class="route-text"> /grades</tspan></text>
+        <text x="295" y="109"><tspan class="method-put">PUT</tspan><tspan class="route-text">  /grades/:id</tspan></text>
+        <text x="295" y="127"><tspan class="method-delete">DELETE</tspan><tspan class="route-text">/grades/:id</tspan></text>
+        <text x="295" y="153" class="param-text">Body: { name, code, description? }</text>
+
+        <rect x="0" y="173" width="560" height="115" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="193"><tspan class="method-get">GET</tspan><tspan class="route-text">  /prices</tspan></text>
+        <text x="15" y="211" class="desc-text">🔒 Get all crop-grade prices</text>
+        <text x="15" y="231"><tspan class="method-get">GET</tspan><tspan class="route-text">  /prices/current</tspan></text>
+        <text x="15" y="249" class="desc-text">🔒 Get latest prices per crop-grade (deduplicated)</text>
+        <text x="15" y="269"><tspan class="method-get">GET</tspan><tspan class="route-text">  /prices/current/:cropId/:gradeId</tspan></text>
+        <text x="15" y="287" class="desc-text">🔒 Get current price for specific crop-grade combo</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 5. PURCHASES & BALES -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 845)">
+        <rect x="0" y="0" width="560" height="28" fill="#9a3412" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">5. PURCHASES /purchases | BALES /bales 🛒</text>
+
+        <rect x="0" y="35" width="560" height="140" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /purchases</tspan>
+            <tspan class="note-text">  ⭐ KEY ENDPOINT</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">🔒 Create purchase with bales &amp; loan deduction (TRANSACTION SAFE)</text>
+        <text x="15" y="91" class="body-text">Body: { farmerId, buyerId, clerkId, warehouseId, totalMass, totalAmount, loanDeducted, farmerLoanId, receiptNumber, purchaseDate, bales: [{ baleTag, cropId, gradeId, mass, price, totalAmount }] }</text>
+        <text x="15" y="115" class="note-text">🔄 Creates purchase + bales + loanDeduction + updates farmerLoan.remainingDebt + farmer.totalDebt in ONE transaction</text>
+
+        <text x="15" y="138">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /purchases?startDate=&amp;endDate=&amp;farmerId=</tspan>
+        </text>
+        <text x="15" y="156" class="desc-text">🔒 Get all purchases (with Farmer, Buyer, LoanDeductions includes)</text>
+
+        <text x="15" y="174">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /purchases/stats</tspan>
+        </text>
+
+        <rect x="0" y="183" width="560" height="100" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="203">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /bales?status=purchased&amp;purchaseId=</tspan>
+        </text>
+        <text x="15" y="221" class="desc-text">🔒 Get bales (filterable by status &amp; purchase)</text>
+        <text x="15" y="241">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /bales/available</tspan>
+        </text>
+        <text x="15" y="259" class="desc-text">🔒 Get bales with status='purchased' (ready for rebaling)</text>
+        <text x="15" y="277">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /bales</tspan>
+            <tspan class="desc-text"> Create single bale</tspan>
+        </text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 6. REBALES -->
+    <!-- ============================================ -->
+    <g transform="translate(610, 845)">
+        <rect x="0" y="0" width="560" height="28" fill="#6b21a8" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">6. REBALES /rebales 📋</text>
+
+        <rect x="0" y="35" width="560" height="110" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /rebales</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">🔒 Create single rebale | Body: { rebaleTag?, cropId, gradeId, totalMass, price, warehouseId, sourceBaleIds[] }</text>
+        <text x="15" y="93" class="note-text">Creates RebaleBale associations &amp; updates source bales status→'rebaled'</text>
+
+        <text x="15" y="115">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /rebales/batch</tspan>
+            <tspan class="note-text">  ⭐ BATCH</tspan>
+        </text>
+        <text x="15" y="133" class="desc-text">🔒 Create multiple rebales at once | Body: { rebales: [{ rebaleTag, cropId, gradeId, totalMass, price, sourceBaleIds[] }] }</text>
+        <text x="15" y="153" class="note-text">All rebales in batch share the same receiptNumber</text>
+
+        <text x="15" y="175">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /rebales?status=stored&amp;startDate=&amp;endDate=</tspan>
+        </text>
+        <text x="15" y="193" class="desc-text">🔒 Get rebales (filterable) - includes Crop, Grade, Warehouse, Bales</text>
+
+        <text x="15" y="213">
+            <tspan class="method-patch">PATCH</tspan>
+            <tspan class="route-text"> /rebales/:id/status</tspan>
+            <tspan class="desc-text"> Update rebale status | Body: { status }</tspan>
+        </text>
+
+        <text x="15" y="235">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /rebales/stats?startDate=&amp;endDate=</tspan>
+        </text>
+        <text x="15" y="253" class="desc-text">🔒 Get rebale statistics (total count, mass, amount)</text>
+
+        <text x="15" y="273">
+            <tspan class="method-put">PUT</tspan>
+            <tspan class="route-text">   /rebales/:id</tspan>
+            <tspan class="desc-text"> | </tspan>
+            <tspan class="method-delete">DELETE</tspan>
+            <tspan class="route-text"> /rebales/:id</tspan>
+        </text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 7. TRANSPORTS -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 1145)">
+        <rect x="0" y="0" width="560" height="28" fill="#1e3a5f" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">7. TRANSPORTS /transports 🚛</text>
+
+        <rect x="0" y="35" width="560" height="130" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text">  /transports</tspan>
+            <tspan class="note-text">  ⭐ KEY ENDPOINT</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">🔒 Create transport with multiple rebales | Body: { rebaleIds[], driverName, driverPhone, truckPlate1, truckPlate2?, originLocationId, destinationLocationId, warehouseId }</text>
+        <text x="15" y="95" class="body-text">Auto-calculates: totalMass, totalAmount from associated rebales</text>
+        <text x="15" y="113" class="note-text">Creates TransportRebale entries &amp; updates rebales status→'transported'</text>
+
+        <text x="15" y="135">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /transports?status=in_transit</tspan>
+        </text>
+        <text x="15" y="153" class="desc-text">🔒 Includes: Rebales (with Crop/Grade), originLocation, destinationLocation</text>
+
+        <text x="15" y="173">
+            <tspan class="method-put">PUT</tspan>
+            <tspan class="route-text">   /transports/:id</tspan>
+            <tspan class="desc-text"> Update transport (status, arrivalDate) - if delivered, updates all rebales→'completed'</tspan>
+        </text>
+
+        <text x="15" y="193"><tspan class="method-get">GET</tspan><tspan class="route-text">  /transports/stats</tspan></text>
+        <text x="15" y="211"><tspan class="method-get">GET</tspan><tspan class="route-text">  /transports/:id</tspan></text>
+        <text x="250" y="211"><tspan class="method-delete">DELETE</tspan><tspan class="route-text"> /transports/:id</tspan></text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 8. LOANS -->
+    <!-- ============================================ -->
+    <g transform="translate(610, 1145)">
+        <rect x="0" y="0" width="560" height="28" fill="#b91c1c" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">8. LOANS /loans | FARMER LOANS /farmer-loans 💰</text>
+
+        <rect x="0" y="35" width="270" height="120" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="10" y="55">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /loans</tspan>
+        </text>
+        <text x="10" y="73" class="desc-text">Get all loan types (catalog)</text>
+        <text x="10" y="93">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /loans/:id</tspan>
+        </text>
+        <text x="10" y="113">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text"> /loans</tspan>
+        </text>
+        <text x="10" y="133">
+            <tspan class="method-put">PUT</tspan>
+            <tspan class="route-text">  /loans/:id</tspan>
+            <tspan class="desc-text"> | </tspan>
+            <tspan class="method-delete">DELETE</tspan>
+            <tspan class="route-text"> /loans/:id</tspan>
+        </text>
+        <text x="10" y="153" class="param-text">Body: { name, type, price, unit }</text>
+
+        <rect x="285" y="35" width="270" height="120" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="295" y="55">
+            <tspan class="method-post">POST</tspan>
+            <tspan class="route-text"> /farmer-loans</tspan>
+            <tspan class="note-text"> ⭐</tspan>
+        </text>
+        <text x="295" y="73" class="desc-text">Assign loan to farmer</text>
+        <text x="295" y="91" class="body-text">Body: { farmerId, loanId, quantity, totalAmount, issuedDate }</text>
+        <text x="295" y="109" class="note-text">UPDATES farmers.totalDebt automatically!</text>
+        <text x="295" y="129">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text"> /farmer-loans?farmerId=</tspan>
+        </text>
+        <text x="295" y="149">
+            <tspan class="method-put">PUT</tspan>
+            <tspan class="route-text">  /farmer-loans/:id</tspan>
+            <tspan class="desc-text"> | </tspan>
+            <tspan class="method-delete">DELETE</tspan>
+            <tspan class="route-text"> /farmer-loans/:id</tspan>
+        </text>
+
+        <rect x="0" y="163" width="560" height="55" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="183" class="note-text">💡 Loan Deduction Flow: Purchase created → loanDeducted amount → updates farmerLoan.remainingDebt → if remainingDebt ≤ 0 → status='completed' → updates farmer.totalDebt</text>
+        <text x="15" y="205" class="note-text">Loan deductions are recorded in loan_deductions table automatically during purchase creation</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 9. LOCATIONS & WAREHOUSES -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 1415)">
+        <rect x="0" y="0" width="560" height="28" fill="#0d9488" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">9. LOCATIONS /locations | WAREHOUSES /warehouses 📍</text>
+
+        <rect x="0" y="35" width="270" height="120" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="10" y="55"><tspan class="method-get">GET</tspan><tspan class="route-text"> /locations</tspan></text>
+        <text x="10" y="73"><tspan class="method-get">GET</tspan><tspan class="route-text"> /locations/:id</tspan></text>
+        <text x="10" y="91"><tspan class="method-get">GET</tspan><tspan class="route-text"> /locations/:id/path</tspan></text>
+        <text x="10" y="109" class="desc-text">Get full location path (zone, cpp, etc.)</text>
+        <text x="10" y="129"><tspan class="method-get">GET</tspan><tspan class="route-text"> /locations/type/:type</tspan></text>
+        <text x="10" y="147"><tspan class="method-get">GET</tspan><tspan class="route-text"> /locations/children/:parentId</tspan></text>
+        <text x="10" y="165"><tspan class="method-post">POST</tspan><tspan class="route-text"> /locations</tspan><tspan class="desc-text"> | Body: { name, type, code?, parentId? }</tspan></text>
+
+        <rect x="285" y="35" width="270" height="120" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="295" y="55"><tspan class="method-get">GET</tspan><tspan class="route-text"> /warehouses</tspan></text>
+        <text x="295" y="73" class="desc-text">?locationId= (optional filter)</text>
+        <text x="295" y="93"><tspan class="method-get">GET</tspan><tspan class="route-text"> /warehouses/:id</tspan></text>
+        <text x="295" y="113"><tspan class="method-get">GET</tspan><tspan class="route-text"> /warehouses/location/:locationId</tspan></text>
+        <text x="295" y="133"><tspan class="method-post">POST</tspan><tspan class="route-text"> /warehouses</tspan></text>
+        <text x="295" y="151" class="param-text">Body: { name, locationId, code?, capacity? }</text>
+        <text x="295" y="169"><tspan class="method-put">PUT</tspan><tspan class="route-text">  /warehouses/:id</tspan><tspan class="desc-text"> | </tspan><tspan class="method-delete">DELETE</tspan><tspan class="route-text"> /warehouses/:id</tspan></text>
+
+        <rect x="0" y="163" width="560" height="40" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="183" class="note-text">📍 Location Hierarchy: country → region → zone → district → ward → street (self-referential parentId)</text>
+        <text x="15" y="198" class="note-text">Farmers filtered by location hierarchy (user can see farmers in their location + all child locations)</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 10. REPORTS -->
+    <!-- ============================================ -->
+    <g transform="translate(610, 1415)">
+        <rect x="0" y="0" width="560" height="28" fill="#a16207" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">10. REPORTS /reports 📊</text>
+
+        <rect x="0" y="35" width="560" height="170" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /reports/purchases?startDate=&amp;endDate=</tspan>
+        </text>
+        <text x="15" y="73" class="desc-text">Purchase report with Farmer, Buyer, LoanDeductions | Response: { purchases[], summary }</text>
+
+        <text x="15" y="93">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /reports/rebales?startDate=&amp;endDate=&amp;status=</tspan>
+        </text>
+        <text x="15" y="111" class="desc-text">Rebale report with Crop, Grade, Warehouse, Source Bales</text>
+
+        <text x="15" y="131">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /reports/transports?startDate=&amp;endDate=&amp;status=</tspan>
+        </text>
+        <text x="15" y="149" class="desc-text">Transport report with Rebales, Locations, status breakdown</text>
+
+        <text x="15" y="169">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /reports/loans?status=active</tspan>
+        </text>
+        <text x="15" y="187" class="desc-text">Loan report with Farmer, LoanDeductions, payment status</text>
+
+        <text x="15" y="207">
+            <tspan class="method-get">GET</tspan>
+            <tspan class="route-text">  /reports/dashboard</tspan>
+        </text>
+        <text x="15" y="225" class="desc-text">Dashboard stats: todayPurchases, monthPurchases, activeLoans, totalFarmers</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 11. USERS, ROLES, SETTINGS -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 1685)">
+        <rect x="0" y="0" width="560" height="28" fill="#4f46e5" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">11. USERS /users | ROLES /roles | SETTINGS /settings 👥</text>
+
+        <rect x="0" y="35" width="270" height="115" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="10" y="55"><tspan class="method-get">GET</tspan><tspan class="route-text"> /users?role=buyer</tspan></text>
+        <text x="10" y="73"><tspan class="method-get">GET</tspan><tspan class="route-text"> /users/:id</tspan></text>
+        <text x="10" y="91"><tspan class="method-get">GET</tspan><tspan class="route-text"> /users/role/:role</tspan></text>
+        <text x="10" y="111"><tspan class="method-post">POST</tspan><tspan class="route-text"> /users</tspan><tspan class="desc-text"> ⭐ Create user</tspan></text>
+        <text x="10" y="129" class="body-text">Body: { username, email, password, firstName, lastName, roleId, locationId?, warehouseId? }</text>
+        <text x="10" y="147"><tspan class="method-put">PUT</tspan><tspan class="route-text">  /users/:id</tspan><tspan class="desc-text"> | </tspan><tspan class="method-delete">DELETE</tspan><tspan class="route-text"> /users/:id</tspan></text>
+
+        <rect x="285" y="35" width="270" height="115" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="295" y="55"><tspan class="method-get">GET</tspan><tspan class="route-text"> /roles</tspan></text>
+        <text x="295" y="73"><tspan class="method-get">GET</tspan><tspan class="route-text"> /roles/:id</tspan></text>
+        <text x="295" y="91"><tspan class="method-post">POST</tspan><tspan class="route-text"> /roles</tspan><tspan class="desc-text"> ⭐ Create role</tspan></text>
+        <text x="295" y="109" class="param-text">Body: { name, description?, permissions? }</text>
+        <text x="295" y="127"><tspan class="method-put">PUT</tspan><tspan class="route-text">  /roles/:id</tspan><tspan class="desc-text"> | </tspan><tspan class="method-delete">DELETE</tspan><tspan class="route-text"> /roles/:id</tspan></text>
+
+        <rect x="0" y="158" width="560" height="80" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="178"><tspan class="method-get">GET</tspan><tspan class="route-text">  /settings</tspan></text>
+        <text x="15" y="196" class="desc-text">🔒 Get app settings (singleton) | Response: { deductionPercentage, primaryColor, language, currency }</text>
+        <text x="15" y="216"><tspan class="method-put">PUT</tspan><tspan class="route-text">   /settings</tspan><tspan class="desc-text"> ⭐ Update settings | Body: { deductionPercentage, language, currency }</tspan></text>
+        <text x="15" y="234"><tspan class="method-delete">DELETE</tspan><tspan class="route-text"> /settings</tspan><tspan class="desc-text"> ⭐ Reset to defaults (deduction=30%, language=en, currency=TZS)</tspan></text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- 12. RESPONSE FORMATS -->
+    <!-- ============================================ -->
+    <g transform="translate(610, 1685)">
+        <rect x="0" y="0" width="560" height="28" fill="#0f172a" rx="6"/>
+        <text x="280" y="19" text-anchor="middle" class="section-title">12. RESPONSE FORMATS &amp; AUTHENTICATION</text>
+
+        <rect x="0" y="35" width="560" height="130" class="card-bg" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="55" class="note-text" font-weight="bold">📤 Success Response Format:</text>
+        <text x="15" y="73" class="response-text" font-size="10">{</text>
+        <text x="25" y="88" class="response-text" font-size="10">"success": true,</text>
+        <text x="25" y="103" class="response-text" font-size="10">"data": { ... },        // Response payload</text>
+        <text x="25" y="118" class="response-text" font-size="10">"total": 25,            // For list endpoints</text>
+        <text x="25" y="133" class="response-text" font-size="10">"message": "Success"   // Optional message</text>
+        <text x="15" y="148" class="response-text" font-size="10">}</text>
+
+        <text x="15" y="168" class="note-text" font-weight="bold" fill="#ef4444">📤 Error Response Format:</text>
+        <text x="15" y="186" class="response-text" font-size="10" fill="#fca5a5">{</text>
+        <text x="25" y="201" class="response-text" font-size="10" fill="#fca5a5">"success": false,</text>
+        <text x="25" y="216" class="response-text" font-size="10" fill="#fca5a5">"message": "Error description",</text>
+        <text x="25" y="231" class="response-text" font-size="10" fill="#fca5a5">"error": "Detailed error"  // Dev only</text>
+        <text x="15" y="246" class="response-text" font-size="10" fill="#fca5a5">}</text>
+
+        <rect x="0" y="258" width="560" height="65" class="card-bg-alt" rx="8" filter="url(#shadow-sm)"/>
+        <text x="15" y="278" class="note-text" font-weight="bold">🔐 Authentication:</text>
+        <text x="15" y="296" class="desc-text">All endpoints (except login/signup) require: Authorization: Bearer {jwt_token}</text>
+        <text x="15" y="314" class="desc-text">Roles: admin | IT | manager | officer | buyer | clerk | developer</text>
+    </g>
+
+    <!-- ============================================ -->
+    <!-- BOTTOM SUMMARY -->
+    <!-- ============================================ -->
+    <g transform="translate(30, 1980)">
+        <rect x="0" y="0" width="1740" height="55" fill="#0f172a" rx="10" filter="url(#shadow)"/>
+        <text x="20" y="25" fill="#f8fafc" font-size="13" font-weight="bold">📊 API Summary:</text>
+        <text x="200" y="25" fill="#e2e8f0" font-size="12">20 Endpoint Groups</text>
+        <text x="380" y="25" fill="#e2e8f0" font-size="12">60+ API Routes</text>
+        <text x="550" y="25" fill="#e2e8f0" font-size="12">JWT Authentication</text>
+        <text x="720" y="25" fill="#e2e8f0" font-size="12">Role-Based Access</text>
+        <text x="900" y="25" fill="#e2e8f0" font-size="12">Transaction-Safe Operations</text>
+        <text x="1120" y="25" fill="#e2e8f0" font-size="12">Mobile Sync (Device ID Prefixing)</text>
+        <text x="20" y="47" fill="#94a3b8" font-size="11">Base URL: http://localhost:5000/api | Content-Type: application/json | Response: { success: boolean, data?: any, message?: string, total?: number }</text>
+    </g>
+
+</svg>

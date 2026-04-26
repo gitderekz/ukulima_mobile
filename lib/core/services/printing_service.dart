@@ -246,6 +246,7 @@ class PrintingService {
     required List<List<dynamic>> tableRows,
     required List<String> totalsLabels,
     required List<String> totalsValues,
+    required List totalsRow,
     String? footerNote,
   }) async {
     final pdf = pw.Document();
@@ -342,6 +343,22 @@ class PrintingService {
                     return pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
                       child: pw.Text('TOTALS',
+                          style: pw.TextStyle(
+                              fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                    );
+                  }
+                  if(i==4){
+                    return pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text('${totalsRow[0]}',
+                          style: pw.TextStyle(
+                              fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                    );
+                  }
+                  if(i==6){
+                    return pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text('${totalsRow[1]}',
                           style: pw.TextStyle(
                               fontSize: 10, fontWeight: pw.FontWeight.bold)),
                     );

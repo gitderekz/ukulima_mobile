@@ -3739,6 +3739,7 @@ import 'package:ukulima_mobile_v1/models/purchase.dart';
 import 'package:ukulima_mobile_v1/models/user.dart';
 import 'package:ukulima_mobile_v1/repositories/crop_repository.dart';
 import 'package:ukulima_mobile_v1/repositories/grade_repository.dart';
+import 'package:ukulima_mobile_v1/repositories/location_repository.dart';
 import 'package:ukulima_mobile_v1/repositories/price_repository.dart';
 import 'package:ukulima_mobile_v1/repositories/loan_repository.dart';
 import 'package:ukulima_mobile_v1/repositories/bale_repository.dart';
@@ -3775,6 +3776,9 @@ class _BuyingScreenState extends State<BuyingScreen>
 
   Farmer? _selectedFarmer;
   List<FarmerLoan> _activeLoans = [];
+  List<FarmerLoan> globalActiveLoans = [];
+  double globalDeductionPercentage = 0;
+  double globalTotalActiveDebt = 0;
   final List<BaleFormData> _accumulatedBales = [];
   final _formKey = GlobalKey<FormState>();
 
@@ -4040,7 +4044,7 @@ class _BuyingScreenState extends State<BuyingScreen>
     _currentPrice = null;
   }
 
-  Future<void> _completePurchase() async {
+  Future<void> _completePurchase1() async {
     if (_selectedFarmer == null || _accumulatedBales.isEmpty) {
       _showSnackBar('Please select a farmer and add at least one bale');
       return;
@@ -4089,7 +4093,8 @@ class _BuyingScreenState extends State<BuyingScreen>
 
       // 🔥 Deduct from loans using cascading logic
       await _purchaseRepository.createPurchaseWithLoanDeduction(
-        purchase, bales,
+        purchase,
+        bales,
         farmerLoanId: _activeLoans.isNotEmpty ? _activeLoans.first.id : null,
         loanDeducted: _loanDeducted,
       );
@@ -4116,6 +4121,98 @@ class _BuyingScreenState extends State<BuyingScreen>
     }
   }
 
+  Future<void> _completePurchase() async {
+    if (_selectedFarmer == null || _accumulatedBales.isEmpty) {
+      _showSnackBar('Please select a farmer and add at least one bale');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final authProvider = context.read<AuthProvider>();
+      final user = authProvider.currentUser;
+      final now = DateTime.now();
+      final receiptNumber = 'PUR-${AppConfig.deviceId}-${now.millisecondsSinceEpoch}';
+
+      final bales = _accumulatedBales.map((bf) => Bale(
+        baleTag: bf.baleTag,
+        purchaseId: 0,
+        cropId: bf.cropId,
+        gradeId: bf.gradeId,
+        mass: bf.mass,
+        price: bf.price,
+        totalAmount: bf.totalAmount,
+        warehouseId: user?.warehouseId ?? 1,
+        status: 'purchased',
+        createdAt: now,
+        updatedAt: now,
+        deviceId: AppConfig.deviceId,
+      )).toList();
+
+      final purchase = Purchase(
+        receiptNumber: receiptNumber,
+        farmerId: _selectedFarmer!.id!,
+        buyerId: user?.id ?? 1,
+        clerkId: user?.id ?? 1,
+        warehouseId: user?.warehouseId ?? 1,
+        totalMass: _totalMass,
+        totalAmount: _totalAmount,
+        loanDeducted: _loanDeducted,
+        amountPaid: _amountPaid,
+        purchaseDate: now,
+        createdAt: now,
+        updatedAt: now,
+        deviceId: AppConfig.deviceId,
+        bales: bales,
+        farmer: _selectedFarmer,
+      );
+
+      // 🔥 CASCADING LOAN DEDUCTION: Pass all active loans for cascading payoff
+      await _purchaseRepository.createPurchaseWithCascadingLoanDeduction(
+        purchase,
+        bales,
+        activeLoans: _activeLoans,  // Pass ALL active loans
+        totalDeductionAmount: _loanDeducted,
+      );
+
+      if (mounted) context.read<SyncProvider>().markPendingSync();
+
+      setState(() {
+        globalActiveLoans = _activeLoans;
+        globalDeductionPercentage = _deductionPercentage;
+        globalTotalActiveDebt = _totalActiveDebt;
+
+        _selectedFarmer = null;
+        _activeLoans = [];
+        _accumulatedBales.clear();
+        _totalAmount = 0;
+        _totalMass = 0;
+        _loanDeducted = 0;
+        _amountPaid = 0;
+      });
+      _showReceipt(purchase, bales);
+
+      _clearForm();
+    } catch (e) {
+      ErrorHandler.logError(e, null, screen: 'BuyingScreen', action: 'completePurchase');
+      _showSnackBar('Error: ${e.toString()}', isError: true);
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+// 🔥 New method to get farmer's location hierarchy
+  Future<Map<String, String>> _getFarmerLocationInfo(int? locationId) async {
+    if (locationId == null) return {};
+    try {
+      final locationRepo = LocationRepository();
+      return await locationRepo.getLocationHierarchy(locationId);
+    } catch (e) {
+      return {};
+    }
+  }
+
   void _showReceipt(Purchase purchase, List<Bale> bales) {
     showModalBottomSheet(
       context: context,
@@ -4124,14 +4221,1473 @@ class _BuyingScreenState extends State<BuyingScreen>
       builder: (context) => PurchaseReceiptSheet(
         purchase: purchase,
         bales: bales,
-        activeLoans: _activeLoans,
+        activeLoans: globalActiveLoans,
         deductionPercentage: _deductionPercentage,
-        totalActiveDebt: _totalActiveDebt,
+        totalActiveDebt: globalTotalActiveDebt,
         crops: _cropList,
         grades: _gradeList,
+        farmerLocationInfo: _getFarmerLocationInfo,
       ),
     );
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   void _showSnackBar(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -4350,7 +5906,7 @@ class _BuyingScreenState extends State<BuyingScreen>
                 controller: _massController,
                 decoration: const InputDecoration(labelText: 'Mass (kg)', hintText: '50.00', prefixIcon: Icon(Icons.scale)),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
+                // inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
                 validator: (v) {
                   if (v == null || v.isEmpty) return 'Mass is required';
                   final mass = double.tryParse(v);
@@ -4484,12 +6040,14 @@ class PurchaseReceiptSheet extends StatelessWidget {
   final double totalActiveDebt;
   final List<Crop> crops;
   final List<Grade> grades;
+  final Map<String, String> farmerLocationInfo;
 
   const PurchaseReceiptSheet({
     super.key,
     required this.purchase, required this.bales,
     required this.activeLoans, required this.deductionPercentage,
     required this.totalActiveDebt, required this.crops, required this.grades,
+    this.farmerLocationInfo = const {},
   });
 
   Future<void> _printA4Receipt(BuildContext context) async {
@@ -4497,12 +6055,23 @@ class PurchaseReceiptSheet extends StatelessWidget {
     final totalBefore = totalActiveDebt;
     final totalAfter = (totalActiveDebt - purchase.loanDeducted).clamp(0, double.infinity);
 
-    final headerInfo = {
+    final user = context.read<AuthProvider>().currentUser;
+
+    final headerInfo1 = [{
       'Farmer': purchase.farmer?.fullName ?? 'N/A',
       'Farmer Code': purchase.farmer?.code ?? 'N/A',
       'Date': '${purchase.purchaseDate.day}/${purchase.purchaseDate.month}/${purchase.purchaseDate.year} ${purchase.purchaseDate.hour}:${purchase.purchaseDate.minute.toString().padLeft(2, '0')}',
       'Buyer': context.read<AuthProvider>().currentUser?.fullName ?? 'N/A',
-    };
+    }];
+    final headerInfo = [
+      {'label': 'Farmer', 'value': purchase.farmer?.fullName ?? 'N/A'},
+      {'label': 'Farmer Code', 'value': purchase.farmer?.code ?? 'N/A'},
+      {'label': 'Date', 'value': '${purchase.purchaseDate.day}/${purchase.purchaseDate.month}/${purchase.purchaseDate.year} ${purchase.purchaseDate.hour}:${purchase.purchaseDate.minute.toString().padLeft(2, '0')}'},
+      {'label': 'Buyer', 'value': context.read<AuthProvider>().currentUser?.fullName ?? 'N/A'},
+      {'label': 'Buyer code', 'value': context.read<AuthProvider>().currentUser?.code ?? 'N/A'},
+      {'label': 'CPP', 'value': purchase.farmer?.cpp?.name ?? 'N/A'},
+      {'label': 'Location', 'value': purchase.farmer?.location?.name ?? 'N/A'},
+    ];
 
     final tableHeaders = ['SN', 'Bale Tag', 'Crop', 'Grade', 'Mass (kg)', 'Price', 'Total'];
     final tableRows = <List<String>>[];
@@ -4535,11 +6104,12 @@ class PurchaseReceiptSheet extends StatelessWidget {
       title: 'PURCHASE RECEIPT',
       receiptNumber: purchase.receiptNumber,
       date: purchase.purchaseDate,
-      headerInfo: [headerInfo],
+      headerInfo: headerInfo,
       tableHeaders: tableHeaders,
       tableRows: tableRows,
       totalsLabels: totalsLabels,
       totalsValues: totalsValues,
+      totalsRow:[purchase.totalMass.toStringAsFixed(2),purchase.totalAmount.toStringAsFixed(0)],
     );
   }
 
