@@ -1533,8 +1533,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
 import 'package:ukulima_mobile_v1/core/services/printing_service.dart';
+import 'package:ukulima_mobile_v1/core/utils/currency.dart';
 import 'package:ukulima_mobile_v1/models/crop.dart';
 import 'package:ukulima_mobile_v1/models/grade.dart';
+import 'package:ukulima_mobile_v1/repositories/location_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/sync_provider.dart';
@@ -1590,6 +1592,7 @@ class _RebaleScreenState extends State<RebaleScreen>
   List<Bale> _selectedBales = [];
   List<Bale> _availableBales = [];
   List<Bale> _searchResults = [];
+  final Set<int> _usedBaleIds = {};
   Crop? _trackSelectedCrop;
   Grade? _trackSelectedGrade;
   double _trackCurrentPrice = 0;
@@ -1631,7 +1634,7 @@ class _RebaleScreenState extends State<RebaleScreen>
     super.dispose();
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData1() async {
     setState(() => _isLoading = true);
     try {
       final crops = await _cropRepository.getCrops();
@@ -1641,6 +1644,25 @@ class _RebaleScreenState extends State<RebaleScreen>
         _crops = crops;
         _grades = grades;
         _availableBales = availableBales;
+      });
+    } catch (e) {
+      _showSnackBar('Failed to load data: $e', isError: true);
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+    try {
+      final crops = await _cropRepository.getCrops();
+      final grades = await _gradeRepository.getGrades();
+      // 🔥 Only get bales that haven't been rebaled (status = 'purchased')
+      final availableBales = await _baleRepository.getAvailableBales(); // This already filters by status='purchased'
+
+      setState(() {
+        _crops = crops;
+        _grades = grades;
+        _availableBales = availableBales.where((b) => !_usedBaleIds.contains(b.id)).toList();
       });
     } catch (e) {
       _showSnackBar('Failed to load data: $e', isError: true);
@@ -1818,6 +1840,13 @@ class _RebaleScreenState extends State<RebaleScreen>
       grade: _trackSelectedGrade,
     );
 
+
+    // 🔥 Mark these bales as used
+    _usedBaleIds.addAll(_selectedBales.map((b) => b.id!));
+
+    // Refresh available bales
+    _loadData();
+
     setState(() {
       _accumulatedRebales.add(rebale);
       _selectedBales = [];
@@ -1908,8 +1937,21 @@ class _RebaleScreenState extends State<RebaleScreen>
       if (createdRebales == null || createdRebales.isEmpty) throw Exception('Failed to create rebales');
       if (mounted) context.read<SyncProvider>().markPendingSync();
 
+      // 🔥 Mark source bales as used
+      for (final baleIds in baleIdsList) {
+        _usedBaleIds.addAll(baleIds);
+      }
       _showReceipt(createdRebales, baseReceiptNumber);
-      setState(() { _accumulatedRebales.clear(); _editingRebale = null; });
+      // Reset form but KEEP used IDs
+      setState(() {
+        _accumulatedRebales.clear();
+        _editingRebale = null;
+        _selectedBales = [];
+        // 🔥 Filter out used bales from available list
+        _availableBales = _availableBales
+            .where((b) => !_usedBaleIds.contains(b.id))
+            .toList();
+      });
       _showSnackBar('${createdRebales.length} rebale(s) created successfully');
     } catch (e) {
       _showSnackBar('Failed to complete rebaling: $e', isError: true);
@@ -2288,14 +2330,51 @@ class RebaleReceiptSheet extends StatelessWidget {
   const RebaleReceiptSheet({super.key, required this.rebales, required this.totalMass, required this.totalAmount,
     required this.crops, required this.grades, required this.receiptNumber});
 
+
+// 🔥 New method to get buyer's location hierarchy
+  Future<Map<String, String>> _getBuyerLocationInfo(int? locationId) async {
+    if (locationId == null) return {};
+    try {
+      final locationRepo = LocationRepository();
+      return await locationRepo.getLocationHierarchy(locationId);
+    } catch (e) {
+      return {};
+    }
+  }
+
   Future<void> _printA4Receipt(BuildContext context) async {
     final printingService = PrintingService();
     final user = context.read<AuthProvider>().currentUser;
-    final headerInfo = {
-      'Processed by': '${user?.firstName} ${user?.lastName}',
-      'Code': user?.code ?? 'N/A',
-      'Date': '${rebales.first.rebaleDate.day}/${rebales.first.rebaleDate.month}/${rebales.first.rebaleDate.year}',
-    };
+    final Map<String, String> buyerLocationInfo = await _getBuyerLocationInfo(user!.locationId);
+    final now = DateTime.now();
+    final headerInfo = [
+      {'label':'Processed by', 'value': '${user?.firstName} ${user?.lastName}'},
+      {'label':'Code', 'value': user?.code ?? 'N/A'},
+      {'label':'Date', 'value': '${rebales.first.rebaleDate.day}/${rebales.first.rebaleDate.month}/${rebales.first.rebaleDate.year}'},
+    ];
+
+    if (buyerLocationInfo.containsKey('cpp')) {
+      headerInfo.add({
+        'label': 'CPP',
+        'value': buyerLocationInfo['cpp']!,
+      });
+    }
+
+    if (buyerLocationInfo.containsKey('zone')) {
+      headerInfo.add({
+        'label': 'Zone',
+        'value': buyerLocationInfo['zone']!,
+      });
+    }
+
+    if (buyerLocationInfo.containsKey('name')) {
+      headerInfo.add({
+        'label': 'Location',
+        'value': buyerLocationInfo['name']!,
+      });
+    }
+    headerInfo.add({'label':'Date', 'value':'${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute.toString().padLeft(2, '0')}'});
+
     final tableHeaders = ['SN', 'Rebale Tag', 'Crop', 'Grade', 'Mass (kg)', 'Price/kg', 'Total'];
     final tableRows = <List<String>>[];
     for (var i = 0; i < rebales.length; i++) {
@@ -2304,14 +2383,16 @@ class RebaleReceiptSheet extends StatelessWidget {
       final grade = grades.firstWhere((g) => g.id == r.gradeId, orElse: () => Grade(id: 0, name: 'N/A', code: ''));
       tableRows.add(['${i + 1}', r.rebaleTag, crop.name, grade.name, r.totalMass.toStringAsFixed(2), 'TZS ${r.price}', 'TZS ${r.totalAmount.toStringAsFixed(0)}']);
     }
+    final quantityColumnTotal = totalMass.toStringAsFixed(0);
+    final totalColumnTotal = formatTsh(totalAmount);
     final totalsLabels = ['Total Rebales: ${rebales.length}', 'Total Mass: ${totalMass.toStringAsFixed(2)} kg'];
-    final totalsValues = ['', 'TZS ${totalAmount.toStringAsFixed(0)}'];
+    final totalsValues = ['', '${formatTsh(totalAmount)}'];
 
     await printingService.printA4Receipt(
       title: 'REBALE RECEIPT', receiptNumber: receiptNumber, date: rebales.first.rebaleDate,
-      headerInfo: [headerInfo], tableHeaders: tableHeaders, tableRows: tableRows,
+      headerInfo: headerInfo, tableHeaders: tableHeaders, tableRows: tableRows,
       totalsLabels: totalsLabels, totalsValues: totalsValues,
-      totalsRow:['','','','','']
+      totalsRow:[quantityColumnTotal,totalColumnTotal]
     );
   }
 

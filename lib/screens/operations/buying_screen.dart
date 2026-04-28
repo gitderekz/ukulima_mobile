@@ -3784,11 +3784,14 @@ class _BuyingScreenState extends State<BuyingScreen>
   final _formKey = GlobalKey<FormState>();
 
   final _baleTagController = TextEditingController();
+  final _cropController = TextEditingController();
+  final _gradeController = TextEditingController();
   final _massController = TextEditingController();
 
   Crop? _selectedCrop;
   Grade? _selectedGrade;
   double? _currentPrice;
+  bool _lockCrop = false;
 
   bool _isLoading = false;
   double _totalAmount = 0;
@@ -3954,15 +3957,19 @@ class _BuyingScreenState extends State<BuyingScreen>
       ErrorHandler.logError(e, null, screen: 'BuyingScreen', action: 'getActiveLoans');
     }
   }
+  setSelectedFarmerLocation(Farmer farmer) async {
+    // 🔥 Load location info immediately when farmer is selected
+    _farmerLocationInfo = await _getFarmerLocationInfo(farmer.locationId);
+  }
 
   Future<void> _addBale() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedCrop == null || _selectedGrade == null || _currentPrice == null) {
-      _showSnackBar('Please select crop and grade', isError: true);
-      return;
-    }
     if (_selectedFarmer == null) {
       _showSnackBar('Please select a farmer first', isError: true);
+      return;
+    }
+    if (_selectedCrop == null || _selectedGrade == null || _currentPrice == null) {
+      _showSnackBar('Please select crop and grade', isError: true);
       return;
     }
 
@@ -4044,7 +4051,10 @@ class _BuyingScreenState extends State<BuyingScreen>
   void _clearForm() {
     _baleTagController.clear();
     _massController.clear();
-    _selectedCrop = null;
+    // _selectedCrop = null;
+    if (!_lockCrop) {
+      _selectedCrop = null;
+    }
     _selectedGrade = null;
     _currentPrice = null;
   }
@@ -4368,7 +4378,13 @@ class _BuyingScreenState extends State<BuyingScreen>
       SearchableDropdown<Farmer>(
         hintText: 'Search farmer by name or code',
         onSearch: _searchFarmer,
-        onSelected: _selectFarmer,
+        // onSelected: _selectFarmer,
+        onSelected: (farmer) {
+          setSelectedFarmerLocation(farmer);
+          setState(() {
+            _selectedFarmer = farmer;
+          });
+        },
         showInitialResults: true,
         initialResults: _farmerList,
         itemBuilder: (farmer) => ListTile(
@@ -4450,15 +4466,123 @@ class _BuyingScreenState extends State<BuyingScreen>
           ),
           const SizedBox(height: 16),
           Row(children: [
+            // // Expanded(
+            // //   child: SearchableDropdown<Crop>(
+            // //     hintText: 'Select Crop',
+            // //     displayValue: (crop) => crop.name,
+            // //     showInitialResults: true,
+            // //     initialResults: _cropList,
+            // //     onSearch: (query) async => _cropList.where((c) => c.name.toLowerCase().contains(query.toLowerCase()) || c.code.toLowerCase().contains(query.toLowerCase())).toList(),
+            // //     onSelected: (crop) => setState(() { _selectedCrop = crop; _selectedGrade = null; _currentPrice = null; }),
+            // //     itemBuilder: (crop) => ListTile(title: Text(crop.name), subtitle: Text(crop.code)),
+            // //   ),
+            // // ),
+            // Expanded(
+            //   child: Row(
+            //     children: [
+            //       Expanded(
+            //         child: SearchableDropdown<Crop>(
+            //           hintText: _lockCrop && _selectedCrop != null ? '${_selectedCrop!.name} (Locked)' : 'Select Crop',
+            //           displayValue: (crop) => crop.name,
+            //           showInitialResults: true,
+            //           initialResults: _cropList,
+            //           lockCrop: _lockCrop,
+            //           onSearch: (query) async => _cropList
+            //               .where((c) => c.name.toLowerCase().contains(query.toLowerCase()) || c.code.toLowerCase().contains(query.toLowerCase()))
+            //               .toList(),
+            //           onSelected: _lockCrop ? null : (crop) {
+            //             print('🟣 Crop selected: ${crop.name}');
+            //             setState(() {
+            //               _selectedCrop = crop;
+            //               _selectedGrade = null;
+            //               _currentPrice = null;
+            //             });
+            //           },
+            //           itemBuilder: (crop) => ListTile(
+            //             title: Text(crop.name),
+            //             subtitle: Text(crop.code),
+            //           ),
+            //         ),
+            //       ),
+            //       // 🔥 Lock/Unlock button
+            //       IconButton(
+            //         icon: Icon(
+            //           _lockCrop ? Icons.lock : Icons.lock_open,
+            //           color: _lockCrop ? Colors.orange : Colors.grey,
+            //           size: 20,
+            //         ),
+            //         onPressed: () {
+            //           setState(() => _lockCrop = !_lockCrop);
+            //           _showSnackBar(_lockCrop ? 'Crop locked: ${_selectedCrop?.name ?? "None"}' : 'Crop unlocked');
+            //         },
+            //         tooltip: _lockCrop ? 'Unlock Crop' : 'Lock Crop',
+            //       ),
+            //     ],
+            //   ),
+            // ),
+            // 🔥 In the crop selection section of _buildBaleEntryForm:
             Expanded(
-              child: SearchableDropdown<Crop>(
-                hintText: 'Select Crop',
-                displayValue: (crop) => crop.name,
-                showInitialResults: true,
-                initialResults: _cropList,
-                onSearch: (query) async => _cropList.where((c) => c.name.toLowerCase().contains(query.toLowerCase()) || c.code.toLowerCase().contains(query.toLowerCase())).toList(),
-                onSelected: (crop) => setState(() { _selectedCrop = crop; _selectedGrade = null; _currentPrice = null; }),
-                itemBuilder: (crop) => ListTile(title: Text(crop.name), subtitle: Text(crop.code)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SearchableDropdown<Crop>(
+                      hintText: _lockCrop && _selectedCrop != null
+                          ? '${_selectedCrop!.name} (Locked)'
+                          : 'Select Crop',
+                      displayValue: (crop) => crop.name,
+                      showInitialResults: true,
+                      initialResults: _lockCrop ? null : _cropList, // Don't show dropdown if locked
+                      onSearch: (query) async {
+                        // 🔥 Return empty list if locked
+                        if (_lockCrop) return [];
+                        return _cropList
+                            .where((c) => c.name.toLowerCase().contains(query.toLowerCase()) ||
+                            c.code.toLowerCase().contains(query.toLowerCase()))
+                            .toList();
+                      },
+                      canBeLocked: true,
+                      onSelected: (crop) {
+                        // 🔥 Don't do anything if locked (shouldn't reach here anyway)
+                        if (_lockCrop) return;
+                        print('✅ Crop selected: ${crop.name}');
+                        setState(() {
+                          _selectedCrop = crop;
+                          _selectedGrade = null;
+                          _currentPrice = null;
+                        });
+                      },
+                      itemBuilder: (crop) => ListTile(
+                        leading: const Icon(Icons.grass),
+                        title: Text(crop.name),
+                        subtitle: Text(crop.code),
+                      ),
+                    ),
+                  ),
+                  // 🔥 Lock/Unlock toggle button
+                  IconButton(
+                    icon: Icon(
+                      _lockCrop ? Icons.lock : Icons.lock_open,
+                      color: _lockCrop ? Colors.orange : Colors.grey,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _lockCrop = !_lockCrop;
+                      });
+                      _showSnackBar(
+                        _lockCrop
+                            ? '🔒 Crop locked: ${_selectedCrop?.name ?? "None selected"}'
+                            : '🔓 Crop unlocked',
+                      );
+                    },
+                    tooltip: _lockCrop ? 'Unlock Crop' : 'Lock Crop Selection',
+                    style: IconButton.styleFrom(
+                      backgroundColor: _lockCrop
+                          ? Colors.orange.withOpacity(0.1)
+                          : Colors.transparent,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 12),
@@ -4483,6 +4607,25 @@ class _BuyingScreenState extends State<BuyingScreen>
               ),
             ),
           ]),
+          // 🔥 Add this right after the crop row to show lock status
+          if (_lockCrop && _selectedCrop != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 8),
+              child: Row(
+                children: [
+                  Icon(Icons.lock, size: 14, color: Colors.orange.shade700),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Crop locked: ${_selectedCrop!.name} - Grade will still need to be selected each time',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.orange.shade700,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
           Row(children: [
             Expanded(

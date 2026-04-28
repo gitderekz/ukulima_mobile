@@ -701,7 +701,7 @@ class PrintingService {
                             style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
                       );
                     }
-                    if (totalsRow.length > 0 && i == tableHeaders.length - 2) {
+                    if (totalsRow.length > 0 && i == tableHeaders.length - 3) {
                       return pw.Padding(
                         padding: const pw.EdgeInsets.all(6),
                         child: pw.Text('${totalsRow[0] ?? ''}',

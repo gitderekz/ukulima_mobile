@@ -1189,6 +1189,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
 import 'package:ukulima_mobile_v1/core/services/printing_service.dart';
+import 'package:ukulima_mobile_v1/core/utils/currency.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/sync_provider.dart';
@@ -1226,6 +1227,7 @@ class _TransportScreenState extends State<TransportScreen>
   final _truckPlate2Controller = TextEditingController();
   final _rebaleSearchController = TextEditingController();
 
+  final Set<int> _usedRebaleIds = {};
   List<Rebale> _selectedRebales = [];
   List<Rebale> _availableRebales = [];
   List<Rebale> _searchResults = [];
@@ -1256,7 +1258,7 @@ class _TransportScreenState extends State<TransportScreen>
     super.dispose();
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData1() async {
     setState(() => _isLoading = true);
     try {
       final rebales = await _rebaleRepository.getAvailableRebales();
@@ -1273,11 +1275,37 @@ class _TransportScreenState extends State<TransportScreen>
       setState(() => _isLoading = false);
     }
   }
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+    try {
+      // 🔥 Only get rebales that haven't been transported (status = 'stored')
+      final rebales = await _rebaleRepository.getAvailableRebales(); // This filters by status='stored'
+      final locations = await _locationRepository.getLocations();
+      final authProvider = context.read<AuthProvider>();
 
-  // 🔥 Get rebales that haven't been transported and aren't already selected
+      setState(() {
+        _availableRebales = rebales.where((r) => !_usedRebaleIds.contains(r.id)).toList();
+        _locations = locations;
+        _originLocation = locations.firstWhere(
+              (l) => l.id == authProvider.currentUser?.locationId,
+          orElse: () => locations.first,
+        );
+      });
+
+      print('📦 Loaded ${_availableRebales.length} available rebales (${_usedRebaleIds.length} already used)');
+    } catch (e) {
+      _showSnackBar('Failed to load data: $e', isError: true);
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+// Get selectable rebales (not already selected and not already used)
   List<Rebale> get _selectableRebales {
     final selectedIds = _selectedRebales.map((r) => r.id).toSet();
-    return _availableRebales.where((r) => !selectedIds.contains(r.id)).toList();
+    return _availableRebales
+        .where((r) => !selectedIds.contains(r.id) && !_usedRebaleIds.contains(r.id))
+        .toList();
   }
 
   Future<void> _searchRebales(String query) async {
@@ -1363,6 +1391,9 @@ class _TransportScreenState extends State<TransportScreen>
       final createdTransport = await _transportRepository.createTransport(transport, rebaleIds);
       if (createdTransport == null) throw Exception('Failed to create transport');
 
+      // 🔥 Mark these rebales as used
+      _usedRebaleIds.addAll(_selectedRebales.map((r) => r.id!));
+
       if (mounted) context.read<SyncProvider>().markPendingSync();
 
       final selectedRebales = List<Rebale>.from(_selectedRebales);
@@ -1370,7 +1401,15 @@ class _TransportScreenState extends State<TransportScreen>
       final destination = _destinationLocation;
       _showReceipt(createdTransport, selectedRebales, origin!, destination!);
       _resetForm();
+      await _loadData();
       _showSnackBar('Transport ${createdTransport.receiptNumber} created successfully');
+
+      // 🔥 Refresh available rebales to exclude the used ones
+      setState(() {
+        _availableRebales = _availableRebales
+            .where((r) => !_usedRebaleIds.contains(r.id))
+            .toList();
+      });
     } catch (e) {
       _showSnackBar('Failed to create transport: $e', isError: true);
     } finally {
@@ -1614,31 +1653,69 @@ class TransportReceiptSheet extends StatelessWidget {
 
   const TransportReceiptSheet({super.key, required this.transport, required this.rebales, required this.originLocation, required this.destinationLocation});
 
+  // 🔥 New method to get buyer's location hierarchy
+  Future<Map<String, String>> _getBuyerLocationInfo(int? locationId) async {
+    if (locationId == null) return {};
+    try {
+      final locationRepo = LocationRepository();
+      return await locationRepo.getLocationHierarchy(locationId);
+    } catch (e) {
+      return {};
+    }
+  }
+
   Future<void> _printA4Receipt(BuildContext context) async {
     final printingService = PrintingService();
-    final headerInfo = {
-      'Driver': transport.driverName,
-      'Phone': transport.driverPhone,
-      'Truck Plate 1': transport.truckPlate1,
-      'Truck Plate 2': transport.truckPlate2 ?? 'N/A',
-      'From': originLocation.name,
-      'To': destinationLocation.name,
-      'Date': '${transport.transportDate.day}/${transport.transportDate.month}/${transport.transportDate.year}',
-    };
+    final user = context.read<AuthProvider>().currentUser;
+    final Map<String, String> buyerLocationInfo = await _getBuyerLocationInfo(user!.locationId);
+    final headerInfo = [
+      {'label':'Driver', 'value': transport.driverName},
+      {'label':'Phone', 'value': transport.driverPhone},
+      {'label':'Truck Plate 1', 'value': transport.truckPlate1},
+      {'label':'Truck Plate 2', 'value': transport.truckPlate2 ?? 'N/A'},
+      {'label':'From', 'value': originLocation.name},
+      {'label':'To', 'value': destinationLocation.name},
+    ];
+
+    if (buyerLocationInfo.containsKey('cpp')) {
+      headerInfo.add({
+        'label': 'CPP',
+        'value': buyerLocationInfo['cpp']!,
+      });
+    }
+
+    if (buyerLocationInfo.containsKey('zone')) {
+      headerInfo.add({
+        'label': 'Zone',
+        'value': buyerLocationInfo['zone']!,
+      });
+    }
+
+    if (buyerLocationInfo.containsKey('name')) {
+      headerInfo.add({
+        'label': 'Location',
+        'value': buyerLocationInfo['name']!,
+      });
+    }
+    headerInfo.add({'label':'Date', 'value': '${transport.transportDate.day}/${transport.transportDate.month}/${transport.transportDate.year}'});
+
+
     final tableHeaders = ['SN', 'Rebale Tag', 'Crop', 'Grade', 'Mass (kg)', 'Price', 'Total'];
     final tableRows = <List<String>>[];
     for (var i = 0; i < rebales.length; i++) {
       final r = rebales[i];
-      tableRows.add(['${i + 1}', r.rebaleTag, 'N/A', 'N/A', r.totalMass.toStringAsFixed(2), 'N/A', 'TZS ${r.totalAmount.toStringAsFixed(0)}']);
+      tableRows.add(['${i + 1}', r.rebaleTag,'N/A', 'N/A', r.totalMass.toStringAsFixed(2),  '${r.price}', 'TZS ${r.totalAmount.toStringAsFixed(0)}']);
     }
+    final quantityColumnTotal = transport.totalMass.toStringAsFixed(0);
+    final totalColumnTotal = formatTsh(transport.totalAmount);
     final totalsLabels = ['Total Rebales: ${rebales.length}', 'Total Mass: ${transport.totalMass.toStringAsFixed(2)} kg'];
     final totalsValues = ['', 'TZS ${transport.totalAmount.toStringAsFixed(0)}'];
 
     await printingService.printA4Receipt(
       title: 'TRANSPORT RECEIPT', receiptNumber: transport.receiptNumber, date: transport.transportDate,
-      headerInfo: [headerInfo], tableHeaders: tableHeaders, tableRows: tableRows,
+      headerInfo: headerInfo, tableHeaders: tableHeaders, tableRows: tableRows,
       totalsLabels: totalsLabels, totalsValues: totalsValues,
-      totalsRow:['','','','','']
+      totalsRow:[quantityColumnTotal,totalColumnTotal]
     );
   }
 

@@ -690,7 +690,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
 import 'package:ukulima_mobile_v1/core/services/printing_service.dart';
+import 'package:ukulima_mobile_v1/core/utils/currency.dart';
 import 'package:ukulima_mobile_v1/models/user.dart';
+import 'package:ukulima_mobile_v1/repositories/location_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/sync_provider.dart';
@@ -721,6 +723,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
   Farmer? _selectedFarmer;
   List<Loan> _loanTypes = [];
   final Map<int, double> _loanQuantities = {};
+  Map<String, String> _farmerLocationInfo = {};
 
   bool _isLoading = true;
   bool _isSubmitting = false;
@@ -765,6 +768,11 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
     final locationId = authProvider.currentUser?.locationId;
 
     return await _farmerRepository.searchFarmers(query, locationId: locationId);
+  }
+
+  setSelectedFarmerLocation(Farmer farmer) async {
+    // 🔥 Load location info immediately when farmer is selected
+    _farmerLocationInfo = await _getFarmerLocationInfo(farmer.locationId);
   }
 
   void _updateQuantity(int loanId, double quantity) {
@@ -852,6 +860,44 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
     }
   }
 
+// 🔥 New method to get farmer's location hierarchy
+  Future<Map<String, String>> _getFarmerLocationInfo(int? locationId) async {
+    if (locationId == null) return {};
+    try {
+      final locationRepo = LocationRepository();
+      return await locationRepo.getLocationHierarchy(locationId);
+    } catch (e) {
+      return {};
+    }
+  }
+
+  void _showReceipt1(Farmer farmer, List<Map<String, dynamic>> loans, double totalAmount) {
+    // // 🔥 Store values before they get reset
+    // final activeLoans = List<FarmerLoan>.from(_activeLoans);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => FutureBuilder<Map<String, String>>(
+        // 🔥 Call the async function here
+        future: _getFarmerLocationInfo(farmer?.locationId),
+        builder: (context, snapshot) {
+          // Wait for location data or use empty map while loading
+          final locationInfo = snapshot.data ?? {};
+          print('locationInfo: ${locationInfo}');
+
+          return LoanReceiptSheet(
+            farmer: farmer,
+            loans: loans,
+            totalAmount: totalAmount,
+            farmerLocationInfo: locationInfo,
+          );
+        },
+      ),
+    );
+  }
+
   void _showReceipt(Farmer farmer, List<Map<String, dynamic>> loans, double totalAmount) {
     showModalBottomSheet(
       context: context,
@@ -861,6 +907,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
         farmer: farmer,
         loans: loans,
         totalAmount: totalAmount,
+        farmerLocationInfo: _farmerLocationInfo,
       ),
     );
   }
@@ -909,6 +956,7 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
               hintText: 'Search farmer by name or code',
               onSearch: _searchFarmers,
               onSelected: (farmer) {
+                setSelectedFarmerLocation(farmer);
                 setState(() => _selectedFarmer = farmer);
               },
               itemBuilder: (farmer) => ListTile(
@@ -1387,12 +1435,14 @@ class LoanReceiptSheet extends StatelessWidget {
   final Farmer farmer;
   final List<Map<String, dynamic>> loans;
   final double totalAmount;
+  final Map<String, String> farmerLocationInfo;
 
   const LoanReceiptSheet({
     super.key,
     required this.farmer,
     required this.loans,
     required this.totalAmount,
+    this.farmerLocationInfo = const {},
   });
 
   // 🔥 FIXED: Use printA4Receipt instead of printReceipt
@@ -1403,14 +1453,35 @@ class LoanReceiptSheet extends StatelessWidget {
     final now = DateTime.now();
 
     // Prepare header info
-    final headerInfo = {
-      'Farmer': '${farmer.firstName} ${farmer.lastName}',
-      'Farmer Code': farmer.code.isNotEmpty ? farmer.code : 'N/A',
-      'Phone': farmer.phone.isNotEmpty ? farmer.phone : 'N/A',
-      'Officer': '${user?.firstName ?? ''} ${user?.lastName ?? ''}',
-      'Officer Code': user?.code ?? 'N/A',
-      'Date': '${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute.toString().padLeft(2, '0')}',
-    };
+    final headerInfo = [
+      {'label':'Farmer', 'value':'${farmer.firstName} ${farmer.lastName}'},
+      {'label':'Farmer Code', 'value':farmer.code.isNotEmpty ? farmer.code : 'N/A'},
+      {'label':'Phone', 'value':farmer.phone.isNotEmpty ? farmer.phone : 'N/A'},
+      {'label':'Officer', 'value':'${user?.firstName ?? ''} ${user?.lastName ?? ''}'},
+      {'label':'Officer Code', 'value':user?.code ?? 'N/A'},
+    ];
+
+    if (farmerLocationInfo.containsKey('cpp')) {
+      headerInfo.add({
+        'label': 'CPP',
+        'value': farmerLocationInfo['cpp']!,
+      });
+    }
+
+    if (farmerLocationInfo.containsKey('zone')) {
+      headerInfo.add({
+        'label': 'Zone',
+        'value': farmerLocationInfo['zone']!,
+      });
+    }
+
+    if (farmerLocationInfo.containsKey('name')) {
+      headerInfo.add({
+        'label': 'Location',
+        'value': farmerLocationInfo['name']!,
+      });
+    }
+    headerInfo.add({'label':'Date', 'value':'${now.day}/${now.month}/${now.year} ${now.hour}:${now.minute.toString().padLeft(2, '0')}'});
 
     // Prepare table headers
     final tableHeaders = ['SN', 'Loan Item', 'Unit', 'Quantity', 'Unit Price', 'Total'];
@@ -1434,13 +1505,15 @@ class LoanReceiptSheet extends StatelessWidget {
     }
 
     // Prepare totals
+    final quantityColumnTotal = loans.fold(0.0, (sum, item) => sum + (item['quantity'] as double)).toStringAsFixed(0);
+    final totalColumnTotal = formatTsh(totalAmount);
     final totalsLabels = [
       'Total Loans: ${loans.length}',
       'Total Items: ${loans.fold(0.0, (sum, item) => sum + (item['quantity'] as double)).toStringAsFixed(0)} ${loans.isNotEmpty ? (loans.first['loan'] as Loan).unit : ''}',
     ];
     final totalsValues = [
       '',
-      'TZS ${totalAmount.toStringAsFixed(0)}',
+      'TZS ${formatTsh(totalAmount)}',
     ];
 
     // Print using the correct A4 method
@@ -1448,12 +1521,12 @@ class LoanReceiptSheet extends StatelessWidget {
       title: 'LOAN ASSIGNMENT RECEIPT',
       receiptNumber: 'LOAN-${now.millisecondsSinceEpoch}',
       date: now,
-      headerInfo: [headerInfo],
+      headerInfo: headerInfo,
       tableHeaders: tableHeaders,
       tableRows: tableRows,
       totalsLabels: totalsLabels,
       totalsValues: totalsValues,
-      totalsRow:['','','','','']
+      totalsRow:[quantityColumnTotal,totalColumnTotal]
     );
   }
 
