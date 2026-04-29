@@ -3938,7 +3938,7 @@ class _BuyingScreenState extends State<BuyingScreen>
     }
   }
 
-  Future<void> _selectFarmer(Farmer farmer) async {
+  Future<void> _selectFarmer1(Farmer farmer) async {
     setState(() {
       _selectedFarmer = farmer;
       _activeLoans = [];
@@ -3957,6 +3957,40 @@ class _BuyingScreenState extends State<BuyingScreen>
       ErrorHandler.logError(e, null, screen: 'BuyingScreen', action: 'getActiveLoans');
     }
   }
+  // 🔥 FIXED _selectFarmer method - now uses setState for all changes
+  Future<void> _selectFarmer(Farmer farmer) async {
+    // Load location and loans in parallel
+    final locationFuture = _getFarmerLocationInfo(farmer.locationId);
+    final loansFuture = _loanRepository.getActiveLoans(farmer.id!)
+        .catchError((e) {
+      ErrorHandler.logError(e, null, screen: 'BuyingScreen', action: 'getActiveLoans');
+      return <FarmerLoan>[];
+    });
+
+    final results = await Future.wait([locationFuture, loansFuture]);
+    final locationInfo = results[0] as Map<String, String>;
+    final activeLoans = results[1] as List<FarmerLoan>;
+
+    if (!mounted) return;
+
+    setState(() {
+      _selectedFarmer = farmer;
+      _farmerLocationInfo = locationInfo;
+      _activeLoans = activeLoans;
+      _loanDeducted = 0;
+      _amountPaid = _totalAmount;
+    });
+
+    print('📊 Farmer selected: ${farmer.fullName}');
+    print('📊 Location: ${locationInfo}');
+    print('📊 Active Loans: ${activeLoans.length}');
+    for (final loan in activeLoans) {
+      print('   Loan #${loan.id}: TZS ${loan.remainingDebt} remaining');
+    }
+
+    _calculateTotals();
+  }
+
   setSelectedFarmerLocation(Farmer farmer) async {
     // 🔥 Load location info immediately when farmer is selected
     _farmerLocationInfo = await _getFarmerLocationInfo(farmer.locationId);
@@ -4379,11 +4413,12 @@ class _BuyingScreenState extends State<BuyingScreen>
         hintText: 'Search farmer by name or code',
         onSearch: _searchFarmer,
         // onSelected: _selectFarmer,
-        onSelected: (farmer) {
-          setSelectedFarmerLocation(farmer);
-          setState(() {
-            _selectedFarmer = farmer;
-          });
+        onSelected: (farmer) async {
+          await _selectFarmer(farmer);
+          // setSelectedFarmerLocation(farmer);
+          // setState(() {
+          //   _selectedFarmer = farmer;
+          // });
         },
         showInitialResults: true,
         initialResults: _farmerList,

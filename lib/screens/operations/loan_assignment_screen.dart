@@ -1513,7 +1513,7 @@ class LoanReceiptSheet extends StatelessWidget {
     ];
     final totalsValues = [
       '',
-      'TZS ${formatTsh(totalAmount)}',
+      ' ${formatTsh(totalAmount)}',
     ];
 
     // Print using the correct A4 method
