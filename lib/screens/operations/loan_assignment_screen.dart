@@ -807,10 +807,13 @@ class _LoanAssignmentScreenState extends State<LoanAssignmentScreen>
     try {
       for (final entry in _loanQuantities.entries) {
         if (entry.value > 0) {
+          final authProvider = context.read<AuthProvider>();
+          final user = authProvider.currentUser;
           final loanType = _loanTypes.firstWhere((l) => l.id == entry.key);
           final farmerLoan = FarmerLoan(
             id: 0,
             farmerId: _selectedFarmer!.id!,
+            officerId: user?.id??1,
             loanId: entry.key,
             quantity: entry.value,
             totalAmount: entry.value * loanType.price,

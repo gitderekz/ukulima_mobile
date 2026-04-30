@@ -32,6 +32,7 @@ class OperationalTables {
     CREATE TABLE farmer_loans (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       farmerId INTEGER NOT NULL,
+      officerId INTEGER NOT NULL,
       loanId INTEGER NOT NULL,
       quantity REAL NOT NULL,
       totalAmount REAL NOT NULL,

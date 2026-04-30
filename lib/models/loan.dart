@@ -52,6 +52,7 @@ class Loan {
 class FarmerLoan {
   final int id;
   final int farmerId;
+  final int officerId;
   final int loanId;
   final double quantity;
   final double totalAmount;
@@ -69,6 +70,7 @@ class FarmerLoan {
   FarmerLoan({
     required this.id,
     required this.farmerId,
+    required this.officerId,
     required this.loanId,
     required this.quantity,
     required this.totalAmount,
@@ -87,6 +89,7 @@ class FarmerLoan {
     return FarmerLoan(
       id: json['id'] as int,
       farmerId: json['farmerId'] as int,
+      officerId: json['officerId'] as int,
       loanId: json['loanId'] as int,
       quantity: (json['quantity'] as num).toDouble(),
       totalAmount: (json['totalAmount'] as num).toDouble(),
@@ -104,6 +107,7 @@ class FarmerLoan {
   Map<String, dynamic> toJson() {
     final map =  {
       'farmerId': farmerId,
+      'officerId': officerId,
       'loanId': loanId,
       'quantity': quantity,
       'totalAmount': totalAmount,

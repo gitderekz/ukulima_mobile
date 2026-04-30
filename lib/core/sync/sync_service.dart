@@ -1221,6 +1221,7 @@ class SyncService {
       cleanedLoans.add({
         // NO 'id' field - let SQLite auto-increment
         'farmerId': loan['farmerId'],
+        'officerId': loan['officerId'],
         'loanId': loan['loanId'],
         'quantity': loan['quantity'],
         'totalAmount': loan['totalAmount'],
