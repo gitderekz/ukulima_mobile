@@ -53,11 +53,12 @@ class FarmerRepository {
       '%$query%',
       '%$query%',
       '%$query%',
-      // '%$query%',
+      '%$query%',
     ];
     // if (locationId != null) args.add(locationId /*as String*/);
     if (locationId != null) {
-      args.add(locationId); // ✅ correct type
+      // args.add(locationId); // ✅ correct type
+      print('User LocationId');
     }
 
     final result = await db.rawQuery(sql, args);

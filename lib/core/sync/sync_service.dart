@@ -987,6 +987,7 @@
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:ukulima_mobile_v1/config/app_config.dart';
+import 'package:ukulima_mobile_v1/models/role.dart';
 import '../database/app_database.dart';
 import '../network/api_client.dart';
 import '../utils/device_id.dart';
@@ -999,13 +1000,33 @@ class SyncService {
   final SyncQueue _syncQueue = SyncQueue();
 
   String get deviceId => DeviceId.get();
+  // 🔥 Store the user ID on initialization
+  int? _cachedUserId;
 
   // Download reference data from server
   Future<SyncResult> downloadReferenceData() async {
     try {
-      final userId = await _getCurrentUserId();
-      final locationId = await _getUserLocationId();
+      final user = await _getCurrentUser();
 
+      final userId = user?['id'] ?? 1;
+
+      final role = user?['role'];
+
+      int? locationId;
+      if (role == 'buyer' || role == 'Data Clerk' ) {
+        locationId = user?['cppId'];
+      } else if (role == 'officer') {
+        locationId = user?['extensionId'];
+      } else {
+        locationId = user?['locationId'];
+      }
+      // ---------------
+      if (user == null) {
+        final userId = await _getCurrentUserId();
+        final locationId1 = await _getUserLocationId();
+        final locationId2 = await _getRoleBasedUserLocationId();
+      }
+      // ---------------
       print('📥 Downloading reference data for userId=$userId, locationId=$locationId');
 
       final response = await _apiClient.post('/sync/download', {
@@ -1019,18 +1040,31 @@ class SyncService {
 
         await db.transaction((txn) async {
           await _replaceTable(txn, 'locations', data['locations'] ?? []);
+          print('Locations Imepita');
           await _replaceTable(txn, 'warehouses', data['warehouses'] ?? []);
+          print('warehouses Imepita');
           await _replaceTable(txn, 'crops', data['crops'] ?? []);
+          print('crops Imepita');
           await _replaceTable(txn, 'grades', data['grades'] ?? []);
+          print('grades Imepita');
           await _replaceTable(txn, 'crop_grade_prices', data['crop_grade_prices'] ?? []);
+          print('crop_grade_prices Imepita');
           await _replaceTable(txn, 'loans', data['loans'] ?? []);
-          // await _replaceTable(txn, 'roles', data['roles'] ?? []);
+          print('loans Imepita');
+          await _replaceTable(txn, 'roles', (data['roles'] as List? ?? [])
+              .map((e) => Role.fromJson(e).toMap())
+              .toList());
+          print('roles Imepita');
           // await _replaceTable(txn, 'users', data['users'] ?? []);
+          // print('users Imepita');
           await _replaceTable(txn, 'farmers', data['farmers'] ?? []);
+          print('farmers Imepita');
 
           if (data['farmerLoans'] != null) {
             final cleanedLoans = await transformFarmerLoans(data['farmerLoans'],txn);
+            print('farmerLoans Imepita');
             await _upsertTable(txn, 'farmer_loans', cleanedLoans);
+            print('upsert Imepita');
           }
 
           if (data['settings'] != null) {
@@ -1068,7 +1102,9 @@ class SyncService {
     // Sort records by dependency order
     final sortedRecords = _sortByDependency(pendingRecords);
 
-    final uploadData = await _prepareUploadData(sortedRecords);
+    // 🔥 Get actual user ID before preparing upload data
+    final userId = await _getCurrentUserId();
+    final uploadData = await _prepareUploadData(sortedRecords,userId);
 
     print('📦 Upload payload:');
     print('   purchases: ${uploadData['purchases']?.length ?? 0}');
@@ -1230,7 +1266,7 @@ class SyncService {
   }
 
   // 🔥 Prepare upload data - Handles all table types including loan_deductions
-  Future<Map<String, dynamic>> _prepareUploadData(List<SyncRecord> records) async {
+  Future<Map<String, dynamic>> _prepareUploadData(List<SyncRecord> records, userId) async {
     final db = await _database.database;
 
     final uploadData = <String, List<Map<String, dynamic>>>{
@@ -1358,7 +1394,7 @@ class SyncService {
     }
 
     return {
-      'userId': _getCurrentUserIdSync(),
+      'userId': userId,
       ...uploadData,
     };
   }
@@ -1489,6 +1525,19 @@ class SyncService {
     }
   }
 
+  Future<Map<String, dynamic>?> _getCurrentUser() async {
+    final db = await _database.database;
+
+    final result = await db.query(
+      'users',
+      where: 'isLoggedIn = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
+
+    return result.isNotEmpty ? result.first : null;
+  }
+
   Future<int> _getCurrentUserId() async {
     final db = await _database.database;
     final result = await db.query(
@@ -1513,6 +1562,37 @@ class SyncService {
       limit: 1,
     );
     return result.isNotEmpty ? (result.first['locationId'] as int?) ?? 1 : 1;
+  }
+
+  Future<int> _getRoleBasedUserLocationId() async {
+    final db = await _database.database;
+
+    final result = await db.query(
+      'users',
+      columns: ['role', 'locationId', 'cppId', 'extensionId'],
+      where: 'isLoggedIn = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
+
+    if (result.isEmpty) return 1;
+
+    final user = result.first;
+
+    final String? role = user['role'] as String?;
+    final int? locationId = user['locationId'] as int?;
+    final int? cppId = user['cppId'] as int?;
+    final int? extensionId = user['extensionId'] as int?;
+
+    if (role != 'buyer' && role != 'officer' && role != 'Data Clerk') {
+      return locationId ?? 1;
+    } else if (role == 'buyer'||role == 'Data Clerk') {
+      return cppId ?? 1;
+    } else if (role == 'officer') {
+      return extensionId ?? 1;
+    }
+
+    return 1;
   }
 
   Future<void> syncAll() async {
